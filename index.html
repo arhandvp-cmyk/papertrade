@@ -571,6 +571,26 @@ html.acx *{transition:none!important;animation:none!important}
 .swt{font-size:12px;letter-spacing:1px;padding-left:12px;font-weight:400;opacity:.85}
 .opx .ex2{font-size:15.5px;gap:12px;padding:0}.opx .ex2 span{color:var(--tx)}
 .swk{width:50px;height:50px}.swk svg{width:22px;height:22px;stroke-width:2}
+.wt{position:relative;padding:10px 0 0}
+.wtv{overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.wtt{display:flex;width:max-content;will-change:transform}
+.wtt button{flex:none;border:0;background:none;padding:12px 11px 11px;font-weight:600;font-size:16px;color:var(--tx);position:relative;white-space:nowrap;font-family:inherit}
+.wtt button.on{color:var(--ac)}.wtt button.on:after{content:"";position:absolute;left:11px;bottom:0;width:34px;height:3px;background:var(--ac);border-radius:2px}
+.wtt button.pr{background:color-mix(in srgb,var(--tx) 14%,transparent)}
+.wt:after{content:"";position:absolute;right:48px;top:10px;bottom:0;width:34px;background:linear-gradient(90deg,transparent,var(--hd));pointer-events:none}
+.wt .lay{position:absolute;right:10px;top:12px;margin:0;width:38px;height:38px;border-radius:50%;z-index:2}
+#kdl{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:0 36px}
+#kdl .kb{background:var(--bg);width:100%;max-width:340px;border-radius:4px;padding:22px 22px 26px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#kdl p{margin:0 0 28px;font-size:15px;line-height:1.4;color:var(--tx2)}
+#kdl .ka{display:flex;justify-content:flex-end;gap:30px}
+#kdl .ka button{background:none;border:0;color:#2196f3;font:600 17px Inter,system-ui,sans-serif;padding:10px 0}
+.pc .id,.pf0 .pi,.av{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#kdl input{width:100%;box-sizing:border-box;border:0;border-bottom:2px solid #2196f3;padding:8px 0;margin:-6px 0 6px;font:17px Inter,system-ui,sans-serif;background:none;color:var(--tx);outline:0;text-transform:uppercase;letter-spacing:1px}
+#kdl .ke{color:#df514c;font-size:13px;min-height:18px;margin-bottom:16px}
+#kmn{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
+#kmn .ks{background:var(--bg);width:100%;max-width:520px;border-radius:14px 14px 0 0;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+#kmn .ks button{display:block;width:100%;text-align:left;background:none;border:0;padding:17px 24px;font:500 16px Inter,system-ui,sans-serif;color:var(--tx2)}
+#kmn .ks button+button{border-top:1px solid var(--ln)}#kmn .ks button.c{color:var(--mut)}
 </style>
 
 </head>
@@ -615,6 +635,29 @@ if(S.notes&&S.notes.TATAMOTORS){S.notes.TMPV=S.notes.TATAMOTORS;delete S.notes.T
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var tab="watch",wtab="wl",ptab="pos",otab="open",itab="ipo",isub="ongoing",q="",sel=null,ord=null,ixo=false,showSum=true;
 var f2=function(n){return n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})};
+function UIDN(){var u=UID();return u.length>7?u.slice(0,6)+"\u2026":u}
+function UID(){return S.priv?"\u00B7\u00B7\u00B7\u00B7":(S.uid||"PT1001")}
+function picCss(){if(picCss.c===S.pic)return;picCss.c=S.pic;var e=document.getElementById("pst");if(!e){e=document.createElement("style");e.id="pst";document.head.appendChild(e)}e.textContent=S.pic?'.av.pic{background:#e3eefd url("'+S.pic+'") center/cover no-repeat}':""}
+function AV(i){picCss();return S.pic?'<div class="av pic"></div>':'<div class="av">'+i+'</div>'}
+function kDlg(msg,ok,fn,iv){var o=document.getElementById("kdl");if(!o){o=document.createElement("div");o.id="kdl";o.onclick=function(e){if(e.target===o)kDlgX()};document.body.appendChild(o)}
+window.__kdf=fn;o.innerHTML='<div class="kb"><p>'+msg+'</p>'+(iv!==undefined?'<input id="kai" value="'+esc(iv)+'" maxlength="10" autocapitalize="characters" autocomplete="off" spellcheck="false"><div id="kae" class="ke"></div>':'')+'<div class="ka"><button onclick="kDlgX()">Cancel</button><button onclick="kDlgX(1)">'+ok+'</button></div></div>';o.style.display="flex";if(iv!==undefined)setTimeout(function(){var i=document.getElementById("kai");if(i){i.focus();i.select()}},60)}
+function kDlgX(y){var o=document.getElementById("kdl"),i=document.getElementById("kai"),v=i?i.value:undefined;if(y&&window.__kdf&&window.__kdf(v)===false)return;if(o)o.style.display="none"}
+function kMenu(items){var o=document.getElementById("kmn");if(!o){o=document.createElement("div");o.id="kmn";o.onclick=function(e){if(e.target===o&&Date.now()-(+o.dataset.t||0)>400)kMenuX()};document.body.appendChild(o)}
+window.__kmi=items;o.dataset.t=Date.now();o.innerHTML='<div class="ks">'+items.map(function(a,i){return'<button onclick="kMenuX('+i+')">'+a[0]+'</button>'}).join("")+'<button class="c" onclick="kMenuX()">Cancel</button></div>';o.style.display="flex"}
+function kMenuX(i){var o=document.getElementById("kmn");if(o)o.style.display="none";if(i!==undefined&&window.__kmi&&window.__kmi[i])window.__kmi[i][1]()}
+function editUid(){kDlg("User ID badlo (3 se 10 akshar/number)","Save",function(v){v=(v||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");if(v&&(v.length<3||v.length>10)){var e=document.getElementById("kae");if(e)e.textContent="3 se 10 akshar/number daalo";return false}S.uid=v;save();renderAll()},S.uid||"PT1001")}
+function pickPic(){var f=document.getElementById("pfi");if(!f){f=document.createElement("input");f.type="file";f.accept="image/*";f.id="pfi";f.style.display="none";f.onchange=function(){var fl=f.files&&f.files[0];f.value="";if(!fl)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas"),s=256,w=im.width,h=im.height,m=Math.min(w,h);c.width=c.height=s;c.getContext("2d").drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,s,s);S.pic=c.toDataURL("image/jpeg",.85);save();renderAll()};im.onerror=function(){toast("Ye image nahi khul paayi")};im.src=r.result};r.readAsDataURL(fl)};document.body.appendChild(f)}f.click()}
+function rmPic(){S.pic="";save();renderAll()}
+(function(){var tm=0,sx=0,sy=0,fired=false;
+function tgt(e){var t=e.target;return t&&t.closest?(t.closest(".pc .id,.pf0 .pi")?"uid":t.closest(".av")?"av":null):null}
+document.addEventListener("pointerdown",function(e){var k=tgt(e);if(!k)return;fired=false;sx=e.clientX;sy=e.clientY;clearTimeout(tm);tm=setTimeout(function(){tm=0;fired=true;if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}
+if(k=="uid")kMenu([["Edit user ID",editUid]]);else kMenu(S.pic?[["Change profile picture",pickPic],["Remove picture",rmPic]]:[["Add profile picture",pickPic]])},520)});
+document.addEventListener("pointermove",function(e){if(tm&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8)){clearTimeout(tm);tm=0}});
+["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(){clearTimeout(tm);tm=0})});
+document.addEventListener("click",function(e){if(fired&&tgt(e)){e.stopPropagation();e.preventDefault()}fired=false},true);
+document.addEventListener("contextmenu",function(e){if(tgt(e))e.preventDefault()});
+})();
+function privTog(){if(S.priv){S.priv=false;save();renderAll()}else kDlg("Privacy mode hides financial numbers on portfolio and fund pages.","Enable",function(){S.priv=true;save();renderAll()})}
 var M=function(s){return S.priv?"\u2022\u2022\u2022\u2022\u2022":s};
 var cls=function(n){return n>=0?"up":"dn"};
 var isIx=function(s){return IXN.indexOf(s)>-1};
@@ -656,7 +699,7 @@ ord:'<path d="M5 5.5A2.5 2.5 0 017.5 3H19v13.5H7.5A2.5 2.5 0 005 19zM5 19a2.5 2.
 port:'<rect x="3" y="8" width="18" height="12.5" rx="2.5"/><path d="M9 8V5.8a1.3 1.3 0 011.3-1.3h3.4A1.3 1.3 0 0115 5.8V8M9 8v12.5M15 8v12.5"/>',
 ipo:'<path d="M12 6.5l3.5-3.5 6 6-3.5 3.5zM10.2 8.3l5.5 5.5M13.3 11.7L5.5 19.5M3.5 17.7l4 4"/>',
 acc:'<circle cx="12" cy="7.5" r="3.8"/><path d="M5 20.5v-1a5.5 5.5 0 015.5-5.5h3a5.5 5.5 0 015.5 5.5v1"/>'};
-function renderNav(){var a=tab=="funds"?"acc":tab;var T=[["watch","Watchlist"],["ord","Orders"],["port","Portfolio"],["ipo","IPO & Bids"],["acc","PT1001"]];
+function renderNav(){var a=tab=="funds"?"acc":tab;var T=[["watch","Watchlist"],["ord","Orders"],["port","Portfolio"],["ipo","IPO & Bids"],["acc",UIDN()]];
 document.getElementById("nv").innerHTML=T.map(function(x){return'<button class="'+(a==x[0]?"on":"")+'" onclick="setTab(\''+x[0]+'\')"><svg viewBox="0 0 24 24"'+(a==x[0]&&x[0]=="ord"?' fill="currentColor"':'')+'>'+IC[x[0]]+'</svg>'+x[1].replace("&","&amp;")+'</button>'}).join("");
 document.getElementById("fab").style.display=(tab=="funds"||tab=="acc"||tab=="ipo")?(tab=="ipo"?"flex":"none"):"flex"}
 function ixCell(n){var d=S.ix[n].p-S.ix[n].c,pc=d/S.ix[n].c*100;
@@ -673,16 +716,30 @@ function psumH(st){if(ptab!="hold")return'<span>Total P&amp;L</span><b class="'+
 function hrow(k){var p=S.pos[k],l=S.px[p.sym],c=S.cl[p.sym],inv=Math.abs(p.qty)*p.avg,d=(l-p.avg)*p.qty+(p.r||0),pp=inv?d/inv*100:0,dc=c?(l-c)/c*100:0;
 return'<div class="hr" onclick="exitPos(\''+k+'\')"><div class="a"><span>Qty. <b>'+p.qty+'</b><i>&bull;</i>Avg. <b>'+f2(p.avg)+'</b></span><span class="'+cls(d)+'">'+M((pp>0?"+":"")+pp.toFixed(2)+"%")+'</span></div><div class="b2"><span class="n">'+dnameH(p.sym)+'</span><span class="'+cls(d)+'">'+M((d>0?"+":"")+f2(d))+'</span></div><div class="c2"><span>Invested <b>'+M(f2(inv))+'</b></span><span>LTP <b>'+f2(l)+'</b> <span class="'+cls(dc)+'">('+(dc<0?"-":"")+Math.abs(dc).toFixed(2)+'%)</span></span></div></div>'}
 function dayBar(x){var e=document.getElementById("dayb");if(!e)return;if(tab=="port"&&x){e.innerHTML=x;e.style.display="flex";e.style.bottom=document.getElementById("nv").offsetHeight+"px"}else e.style.display="none"}
+var WTI=[["wl","watchlist"],["n50","Nifty 50"],["fo","NSE F&amp;O Stocks"]],wtOff=0,wtV=0,wtRaf=0,wtW=1;
+var WLK='<svg style="display:inline;vertical-align:-2px;margin-left:5px" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9b9bb4" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+function wtBtn(a){return'<button data-k="'+a[0]+'" class="'+(a[0]==wtab?"on":"")+'">'+a[1]+(a[0]=="fo"?WLK:"")+'</button>'}
+function wtPaint(){var t=document.getElementById("wtt");if(!t)return;wtOff=((wtOff%wtW)+wtW)%wtW;t.style.transform="translate3d("+(-wtOff)+"px,0,0)"}
+function wtFling(){cancelAnimationFrame(wtRaf);(function f(){if(Math.abs(wtV)<.15||!document.getElementById("wtt"))return;wtOff+=wtV;wtV*=.95;wtPaint();wtRaf=requestAnimationFrame(f)})()}
+function wtTap(k){if(k=="fo")toast("NSE F&O Stocks list locked hai");else if(k)setW(k)}
+function wtInit(){var v=document.getElementById("wtv"),t=document.getElementById("wtt");if(!v||!t)return;
+t.innerHTML=WTI.map(wtBtn).join("");wtW=t.scrollWidth||1;var n=Math.ceil(Math.max(v.clientWidth,500)/wtW)+2,h="",i;for(i=0;i<n;i++)h+=WTI.map(wtBtn).join("");t.innerHTML=h;wtPaint();
+var down=false,moved=false,sx=0,so=0,lx=0,lt=0,tgt=null;
+v.onpointerdown=function(e){down=true;moved=false;sx=lx=e.clientX;so=wtOff;lt=performance.now();wtV=0;cancelAnimationFrame(wtRaf);tgt=e.target.closest("button");if(tgt)tgt.classList.add("pr");try{v.setPointerCapture(e.pointerId)}catch(x){}};
+v.onpointermove=function(e){if(!down)return;var dx=e.clientX-sx;if(Math.abs(dx)>5)moved=true;if(!moved)return;wtOff=so-dx;wtPaint();var now=performance.now(),dt=now-lt;if(dt>0)wtV=.7*wtV+.3*((lx-e.clientX)/dt*16);lx=e.clientX;lt=now};
+v.onpointerup=v.onpointercancel=function(e){if(!down)return;down=false;if(tgt)tgt.classList.remove("pr");if(performance.now()-lt>90)wtV=0;if(!moved)wtTap(tgt&&tgt.dataset.k);else wtFling()};
+}
+window.addEventListener("resize",function(){if(document.getElementById("wtv"))wtInit()});
 function renderHdr(){
 var TTL={watch:"Watchlist",ord:"Orders",port:"Portfolio",ipo:"IPO &amp; Bids",acc:"Account"},h=stG("sp")?'<div class="ixs" id="ixs"></div>':'<div class="ttl">'+(TTL[tab]||"")+'<button class="chev" onclick="ixo=!ixo;renderIx()" aria-label="Show indices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 9l7 7 7-7"/></svg></button></div><div class="ixs" id="ixs" style="display:none"></div>',ov=0,L=document.getElementById("lst");
-if(tab=="watch"){ov=26;h+='<div class="tb w">'+[["wl","watchlist"],["n50","Nifty 50"]].map(function(a){return'<button class="'+(wtab==a[0]?"on":"")+'" onclick="setW(\''+a[0]+'\')">'+a[1]+'</button>'}).join("")+'<button onclick="toast(\'Locked in practice mode\')">NSE F&amp;O Stocks <svg style="display:inline;vertical-align:-2px;margin-left:4px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9b9bb4" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></button><button class="lay" onclick="toast(\'Practice mode mein ek hi watchlist hai\')" aria-label="New list"><svg viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg></button></div><div class="card srch" onclick="openSrch()">'+SV.search+'<input id="sq" placeholder="Search &amp; add" readonly value=""><small id="cnt">'+S.wl.length+'/250</small>'+SV.sl.replace("<svg",'<svg class="sl"')+'</div>'}
+if(tab=="watch"){ov=26;h+='<div class="wt"><div class="wtv" id="wtv"><div class="wtt" id="wtt"></div></div><button class="lay" onclick="toast(\'Practice mode mein ek hi watchlist hai\')" aria-label="New list"><svg viewBox="0 0 24 24"><g transform="translate(-1 3) scale(.82)"><path d="M12 4l8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></g><path d="M19.5 3v5M17 5.5h5"/></svg></button></div><div class="card srch" onclick="openSrch()">'+SV.search+'<input id="sq" placeholder="Search &amp; add" readonly value=""><small id="cnt">'+S.wl.length+'/250</small>'+SV.sl.replace("<svg",'<svg class="sl"')+'</div>'}
 if(tab=="ord")h+=tabs([["open","Open"],["done","Executed"],["gtt","GTT"],["bask","Baskets"],["sip","SIPs"]],otab,"setO","sp");
 if(tab=="port"){var pst=pstat();h+=ptabs(pst);if(showSum&&(ptab=="hold"?pst.hk.length:pst.pk.length)){ov=ptab=="hold"?86:58;h+='<div class="psc'+(ptab=="hold"?"":" ps2")+'" id="psum">'+psumH(pst)+'</div>'}}
 if(tab=="ipo")h+=tabs([["ipo","IPO"],["gs","Govt. securities"],["auc","Auctions"],["ca","Corporate actions"]],itab,"setI","");
 if(tab=="acc"){ov=90;var nm=S.name||"set your name here",ini=(S.name||"pt").slice(0,2).toLowerCase();
-h+='<div class="nm2"><span onclick="setName()">'+esc(nm)+'</span><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg></div><div style="height:22px"></div><div class="card"><div class="pc"><div><div class="id">PT1001</div><div class="em" onclick="setGmail()">'+(S.gmail?esc(S.gmail):"set your gmail")+'</div></div><div class="av">'+ini+'</div></div><div class="pm">Privacy mode <button class="tg '+(S.priv?"on":"")+'" onclick="S.priv=!S.priv;save();renderHdr();renderList()" aria-label="Privacy mode"></button></div></div>'}
+h+='<div class="nm2"><span onclick="setName()">'+esc(nm)+'</span><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg></div><div style="height:22px"></div><div class="card"><div class="pc"><div><div class="id">'+UID()+'</div><div class="em" onclick="setGmail()">'+(S.gmail?esc(S.gmail):"set your gmail")+'</div></div>'+AV(ini)+'</div><div class="pm">Privacy mode <button class="tg '+(S.priv?"on":"")+'" onclick="privTog()" aria-label="Privacy mode"></button></div></div>'}
 if(tab=="funds"){ov=40;h='<div class="fh"><button onclick="setTab(\'acc\')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>Funds</div><div class="card fc"><div class="m">Available margin (Cash + Collateral) <i>i</i></div><div class="bg">'+M("\u20B9"+f2(avail()))+'</div><div class="vs" onclick="nf()">'+SV.donut+' View statement</div></div>'}
-document.getElementById("hdr").innerHTML=h;L.style.marginTop=(-ov)+"px";L.style.paddingTop=ov+"px";renderIx()}
+document.getElementById("hdr").innerHTML=h;if(tab=="watch")wtInit();L.style.marginTop=(-ov)+"px";L.style.paddingTop=ov+"px";renderIx()}
 var ART={doc:'<svg viewBox="30 20 540 520" xmlns="http://www.w3.org/2000/svg"><rect x="110" y="197" width="412" height="240" rx="4" fill="#f1f1f2"/><rect x="143" y="228" width="348" height="210" rx="4" fill="#c6c7d0"/><path d="M222 38L412 284L230 428L38 182z" fill="#e4e4e7" stroke="#e4e4e7" stroke-width="8" stroke-linejoin="round"/><g stroke="#9b9bb4" stroke-width="13" stroke-linecap="round" fill="none"><path d="M76 190L142 149M92 210L190 149M118 243L150 223M134 268L186 236"/></g><g stroke-width="9" stroke-linecap="round"><path d="M205 93L221 82M221 111L237 100M235 130L250 119" stroke="#4184f3"/><path d="M250 148L266 137M263 165L279 154" stroke="#df514c"/></g><path d="M214 268c-5 22-4 50 3 70M221 272c9 20 22 30 33 19s8-28 5-4 17 13 23-5 8-12 14-6 10 5 18-13 12-3 23-11" fill="none" stroke="#a5a5bc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(25 425 358)"><rect x="379" y="293" width="92" height="130" rx="3" fill="#e4e4e7"/><g stroke="#9b9bb4" stroke-width="7" stroke-linecap="round"><path d="M393 313h40M393 330h40M393 347h24M452 313h8M452 327h8M452 341h8M452 355h8"/></g><path d="M394 396c-2 12 0 18 4 12s4-14 8-2 8 6 12-4 8-4 14-8" fill="none" stroke="#a5a5bc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M80 430h472v48a14 14 0 01-14 14H94a14 14 0 01-14-14z" fill="#f1f1f2"/><path d="M248 473v28a10 10 0 0010 10h116a10 10 0 0010-10v-28" fill="none" stroke="#9b9bb4" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M369 184A24 24 0 0 1 411 203z" fill="#f4b400"/><path d="M177 380L222 398L185 412z" fill="#df514c"/><path d="M505 404L543 385L528 413z" fill="#4184f3"/></svg>'};ART.case=ART.doc;
 function emptyV(a,t,s){return'<div class="empty">'+ART[a]+'<h3>'+t+'</h3><p>'+s+'</p></div>'}
 function renderList(){
@@ -768,7 +825,7 @@ function pfSess(el){el.classList.toggle("o");var d=document.getElementById("pfse
 function openProfile(){var nm=S.name||"Set your name",ini=(S.name||"pt").slice(0,2).toLowerCase();
 var pen='<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>';
 pgShow('<div class="afw"><div class="pgh"><button onclick="closePg()" aria-label="Back">'+BK+'</button>Profile</div>'
-+'<div class="pf0"><div><div class="pn" onclick="setName();openProfile()">'+esc(nm)+'</div><div class="pi">PT1001</div></div><div class="pav"><div class="av">'+ini+'</div><i class="ped" onclick="setName();openProfile()">'+pen+'</i></div></div>'
++'<div class="pf0"><div><div class="pn" onclick="setName();openProfile()">'+esc(nm)+'</div><div class="pi">'+UID()+'</div></div><div class="pav">'+AV(ini)+'<i class="ped" onclick="setName();openProfile()">'+pen+'</i></div></div>'
 +'<div class="pfs" style="padding-top:17px;padding-bottom:15px">'+pfr("Password &amp; Security","Manage","bl","nf()")+'</div>'
 +'<div class="pfs" style="padding-top:17px;padding-bottom:20px">'+pfr("Support code",'<i class="dn2"></i>View',"bl","this.innerHTML=\'482 193\'")+pfr("E-mail",S.gmail?esc(S.gmail):"set your gmail","","setGmail();openProfile()")+pfr("Phone","*4821")+pfr("PAN","*732K")+pfr("Demat (BO)","1208160153027746","bl")+'<div class="pfl" onclick="nf()">Manage account</div></div>'
 +'<div class="pfs"><div class="pft">Bank accounts</div>'+pfr("HDFC BANK LTD","*6498")+'</div>'
