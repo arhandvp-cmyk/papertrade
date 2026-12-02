@@ -943,7 +943,7 @@ var h='<div class="opw"><div class="oph"><button onclick="closeOrd()" aria-label
 +'<div class="opp">'+(o.opt?rd("MIS","Intraday")+rd("NRML","Overnight"):rd("MIS","Intraday")+rd("CNC","Longterm"))+'</div></div>'
 +'<button class="opmore'+(o.more?" o":"")+'" onclick="togMore()">More<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>'
 +(o.more?'<div class="opq tgb"><div class="lb">Trigger price</div><div class="ip'+(o.tg?"":" hat")+'"><input id="ot" type="number" inputmode="decimal" step="0.05" '+(o.tg?'value="'+o.trig+'"':'disabled value="0.00"')+' oninput="updReq()"><button class="sx'+(o.tg?" on":"")+'" onclick="togTg()" aria-label="Switch trigger price">'+SWAP+'</button></div></div>':'')
-+(isOpen()?'':'<div class="amo">Market band hai, order AMO ke roop mein lagega aur market khulne par execute hoga.</div>')
+
 +'<div class="err" id="oerr">'+esc(o.err)+'</div></div></div>'
 +'<div class="opfoot"><div class="opmg" id="omg"></div><div class="swr" id="swr"><div class="swt" id="swt">SWIPE TO '+(B?"BUY":"SELL")+'</div><div class="swk" id="swk" tabindex="0" role="button" aria-label="Swipe to '+(B?"buy":"sell")+'"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div></div></div></div>';
 var op=document.getElementById("op");op.className="opg show "+o.side;op.innerHTML=h;updReq();swInit()}
