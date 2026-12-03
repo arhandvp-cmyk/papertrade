@@ -605,6 +605,20 @@ html,body{overscroll-behavior-y:none}
 @keyframes ptrs{to{transform:rotate(360deg)}}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #ptr .pk{background:#2c2c36}}
 :root[data-theme="dark"] #ptr .pk{background:#2c2c36}
+.ice{margin:36px 16px 0;padding:16px 16px 14px}
+.ice .ih{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:17px;color:var(--tx);margin-bottom:14px}
+.ice input{width:100%;box-sizing:border-box;height:44px;border:1px solid color-mix(in srgb,var(--mut) 35%,transparent);border-radius:4px;padding:0 12px;font:22px Inter,system-ui,sans-serif;background:none;color:var(--tx);outline:0}
+.ice input:focus{border-color:#4285f4}
+.ice .ipl{margin-top:10px;font-size:15px;color:var(--mut);min-height:20px;line-height:1.35}.ice .ipl.bad{color:#df514c}
+.ice input::-webkit-inner-spin-button,.ice input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.ice input{-moz-appearance:textfield}
+.inf{width:20px;height:20px;fill:none;stroke:#4285f4;stroke-width:1.8;stroke-linecap:round;display:block}
+.irow{display:flex;align-items:center;gap:10px;padding:0 28px 0 29px;height:56px;margin-top:6px;font-weight:600;font-size:17px;color:var(--tx)}
+.irow span{display:flex}.irow .itg{margin-left:auto}
+.itg{position:relative;width:27px;height:16px;border-radius:8px;background:#d9d9e0;border:0;padding:0;flex:none}
+.itg:after{content:"";position:absolute;top:-1px;left:-1px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:left .15s}
+.itg.on{background:#4285f4}.itg.on:after{left:10px}
+.ofx{display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding:0 30px;height:48px;border-top:1px solid var(--ln);font-size:17px;color:#4285f4}
+.ofx span{display:flex;align-items:center;gap:6px}.ofx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
 </style>
 
 </head>
@@ -927,13 +941,32 @@ function togPm(){readOrd();ord.pm=ord.pm=="MKT"?"LMT":"MKT";if(ord.pm=="LMT")ord
 function togTg(){readOrd();ord.tg=!ord.tg;if(ord.tg){ord.trig=trigDef();ord.more=true}typ();ord.err="";drawOrd()}
 function ltpPx(){readOrd();ord.price=S.px[ord.sym];ord.err="";drawOrd()}
 function togMore(){readOrd();ord.more=!ord.more;drawOrd()}
-function pickVr(v){if(v!="reg")toast("Ye order type practice app mein nahi hai")}
-function readOrd(){var a=document.getElementById("oq"),p=document.getElementById("op_"),t=document.getElementById("ot");if(a){var qv=Math.max(0,parseInt(a.value)||0);ord.qty=ord.ul?qv*ord.lot:qv}if(p&&!p.disabled)ord.price=parseFloat(p.value)||0;if(t&&!t.disabled)ord.trig=parseFloat(t.value)||0}
+function readOrd(){var a=document.getElementById("oq"),p=document.getElementById("op_"),t=document.getElementById("ot");if(a){var qv=Math.max(0,parseInt(a.value)||0);ord.qty=ord.ul?qv*ord.lot:qv}if(p&&!p.disabled)ord.price=parseFloat(p.value)||0;if(t&&!t.disabled)ord.trig=parseFloat(t.value)||0;var gl=document.getElementById("ol");if(gl)ord.legs=parseInt(gl.value)||0}
+/* Iceberg order (Kite style): total qty is split into N equal legs that execute one after another */
+function iceH(o){var I='<svg class="inf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',tg=function(on,fn){return'<button class="itg'+(on?" on":"")+'" onclick="'+fn+'" aria-label="Toggle"></button>'};
+return'<div class="card ice"><div class="ih">Number of legs<span onclick="icoInfo(\'legs\')">'+I+'</span></div><input id="ol" type="number" inputmode="numeric" min="2" max="50" value="'+(o.legs||2)+'" oninput="updReq()"><div class="ipl" id="opl"></div></div>'
++'<div class="irow">Stoploss<span onclick="icoInfo(\'sl\')">'+I+'</span>'+tg(o.tg,"icoSL()")+'</div>'
++(o.tg?'<div class="opq tgb"><div class="lb">Trigger price</div><div class="ip"><input id="ot" type="number" inputmode="decimal" step="0.05" value="'+(+o.trig||0)+'" oninput="updReq()"></div></div>':'')
++'<div class="irow">Market protection<span onclick="icoInfo(\'mp\')">'+I+'</span>'+tg(o.mp,"icoMP()")+'</div>'
++'<div class="ofx"><span onclick="icoInfo(\'help\')">Help</span><span onclick="icoInfo(\'adv\')">Advanced<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></span></div>'}
+function iceChk(o){var n=o.legs|0,L=o.opt?o.lot:1;if(!(n>=2&&n<=50))return{e:"Number of legs 2 se 50 ke beech honi chahiye"};if(!(o.qty>0)||o.qty%n)return{e:"Quantity "+n+" legs me barabar nahi bant rahi"};var q=o.qty/n;if(q%L)return{e:"Quantity per leg lot size ("+L+") ke multiple mein honi chahiye"};return{q:q,n:n}}
+function icePL(){var e=document.getElementById("opl");if(!e||!ord)return;var c=iceChk(ord);e.className="ipl"+(c.e?" bad":"");e.textContent=c.e?c.e:c.q+" qty. per leg"}
+function pickVr(v){if(v=="reg"||v=="ice"){readOrd();ord.vr=v;if(v=="ice"&&!(ord.legs>=2))ord.legs=2;ord.err="";drawOrd();return}toast("Ye order type abhi available nahi hai")}
+function icoSL(){readOrd();ord.tg=!ord.tg;if(ord.tg&&!(ord.trig>0))ord.trig=trigDef();typ();ord.err="";drawOrd()}
+function icoMP(){readOrd();ord.mp=!ord.mp;ord.err="";drawOrd()}
+function icoInfo(k){var m={legs:"Total quantity itni legs me barabar bant ke ek ke baad ek execute hoti hai",sl:"Stoploss on karne par trigger price daalna hota hai",mp:"Market protection market order ko bure price pe fill hone se bachati hai",help:"Iceberg: badi quantity ko chhoti legs me todke lagana",adv:"Advanced options abhi available nahi hain"};toast(m[k]||"")}
+function placeIce(o,l,B,open){var c=iceChk(o);if(c.e)return showErr(c.e);showErr("");var n=c.n,q=c.q,nm=dname(o.sym);
+var mk=function(){return{sym:o.sym,side:o.side,qty:q,prod:o.prod,type:o.type,price:o.price,trig:o.trig,amo:!open}};
+var tot=mk();tot.qty=o.qty;var chk=apply(tot,(o.type=="LMT"||o.type=="SL")?o.price:l,true);if(chk)return showErr(chk);
+var now=open&&(o.type=="MKT"||(o.type=="LMT"&&(B?l<=o.price:l>=o.price)));
+if(now){var done=0;var step=function(){var od=mk(),er=apply(od,S.px[o.sym],false);if(er){toast("Iceberg leg "+(done+1)+" nahi lagi: "+er);return}done++;renderList();if(done<n)setTimeout(step,900);else toast("Iceberg complete: "+n+" legs x "+q+" "+nm)};
+closeOrd();step();toast("Iceberg order placed: "+(B?"BUY ":"SELL ")+o.qty+" "+nm+" ("+n+" legs)");return}
+for(var i=0;i<n;i++){var od=mk();od.id=S.id++;S.pend.push(od)}save();toast(open?"Iceberg order placed (open)":"AMO iceberg order placed, market khulne par execute hoga");closeOrd();renderList()}
 function drawOrd(){var o=ord,l=S.px[o.sym],mk=o.pm=="MKT",B=o.side=="B",R="\u20B9";
 var SWAP='<svg viewBox="0 0 24 24"><path d="M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4"/></svg>';
 var PEN='<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>';var SHD='<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.5-3 7.5-7 9.5-4-2-7-5-7-9.5V6z"/><path d="M9 15v-5l3 3 3-3v5"/></svg>';
 var rd=function(v,t){return'<label class="rd"><input type="radio" name="prod" '+(o.prod==v?"checked":"")+' onchange="pick(\'prod\',\''+v+'\')">'+t+'</label>'};
-var tabs=[["reg","Regular"],["mtf","MTF"],["ice","Iceberg"],["cov","Cover"]].filter(function(v){return !o.opt||v[0]=="reg"||v[0]=="ice"}).map(function(v){return'<button class="'+(v[0]=="reg"?"on":"")+'" onclick="pickVr(\''+v[0]+'\')">'+v[1]+'</button>'}).join("");
+var tabs=[["reg","Regular"],["mtf","MTF"],["ice","Iceberg"],["cov","Cover"]].filter(function(v){return !o.opt||v[0]=="reg"||v[0]=="ice"}).map(function(v){return'<button class="'+(v[0]==(o.vr||"reg")?"on":"")+'" onclick="pickVr(\''+v[0]+'\')">'+v[1]+'</button>'}).join("");
 var h='<div class="opw"><div class="oph"><button onclick="closeOrd()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="opt"'+(o.opt?' style="font-size:19px"':"")+'>'+(o.opt?dnameH(o.sym):esc(o.sym))+'</span><button onclick="pick(\'side\',\''+(B?"S":"B")+'\')" aria-label="Switch buy or sell"><svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></div>'
 +(o.opt?'<div class="opx"><span class="ex2" id="ons2">'+ostrip(o.sym)+'</span></div>':'<div class="opx"><span class="ex"><i class="rb on"></i>NSE <b id="ons">'+R+f2(l)+'</b></span>'+('<span class="ex" onclick="toast(\'Practice mode mein sirf NSE hai\')"><i class="rb"></i>BSE <b>'+R+f2(l)+'</b></span>')+'</div>')
 +'<div class="tb">'+tabs+'</div>'
@@ -941,8 +974,8 @@ var h='<div class="opw"><div class="oph"><button onclick="closeOrd()" aria-label
 +'<div class="opq"><div class="lb">'+(o.opt&&o.ul?"Lots":"Quantity")+''+(o.opt?'<small id="olots">'+lotTxt(o)+'</small>':"")+'</div><div class="ip"><input id="oq" type="number" inputmode="numeric" min="1" value="'+(o.ul?Math.round(o.qty/o.lot):o.qty)+'" oninput="updReq()"><button class="sx'+(o.opt?" on":"")+'" onclick="togUl()" aria-label="Switch lots or quantity">'+SWAP+'</button></div></div>'
 +'<div class="opq"><div class="lb">'+(mk?"Market "+SHD:"Limit <span class=\"lp\" onclick=\"ltpPx()\">"+PEN+"</span>")+'</div><div class="ip'+(mk?" hat":"")+'"><input id="op_" type="number" inputmode="decimal" step="0.05" '+(mk?'disabled value="0.00"':'value="'+(+o.price||0).toFixed(2)+'"')+' oninput="updReq()"><button class="sx on" onclick="togPm()" aria-label="Switch market or limit">'+SWAP+'</button></div></div>'
 +'<div class="opp">'+(o.opt?rd("MIS","Intraday")+rd("NRML","Overnight"):rd("MIS","Intraday")+rd("CNC","Longterm"))+'</div></div>'
-+'<button class="opmore'+(o.more?" o":"")+'" onclick="togMore()">More<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>'
-+(o.more?'<div class="opq tgb"><div class="lb">Trigger price</div><div class="ip'+(o.tg?"":" hat")+'"><input id="ot" type="number" inputmode="decimal" step="0.05" '+(o.tg?'value="'+o.trig+'"':'disabled value="0.00"')+' oninput="updReq()"><button class="sx'+(o.tg?" on":"")+'" onclick="togTg()" aria-label="Switch trigger price">'+SWAP+'</button></div></div>':'')
++(o.vr=="ice"?iceH(o):'<button class="opmore'+(o.more?" o":"")+'" onclick="togMore()">More<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>'
++(o.more?'<div class="opq tgb"><div class="lb">Trigger price</div><div class="ip'+(o.tg?"":" hat")+'"><input id="ot" type="number" inputmode="decimal" step="0.05" '+(o.tg?'value="'+o.trig+'"':'disabled value="0.00"')+' oninput="updReq()"><button class="sx'+(o.tg?" on":"")+'" onclick="togTg()" aria-label="Switch trigger price">'+SWAP+'</button></div></div>':''))
 
 +'<div class="err" id="oerr">'+esc(o.err)+'</div></div></div>'
 +'<div class="opfoot"><div class="opmg" id="omg"></div><div class="swr" id="swr"><div class="swt" id="swt">SWIPE TO '+(B?"BUY":"SELL")+'</div><div class="swk" id="swk" tabindex="0" role="button" aria-label="Swipe to '+(B?"buy":"sell")+'"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div></div></div></div>';
@@ -955,16 +988,17 @@ k.onpointermove=function(e){if(!drag)return;dx=Math.max(0,Math.min(mx(),e.client
 var end=function(){if(!drag)return;drag=false;if(dx>=mx()*.85){k.style.transition="transform .1s";k.style.transform="translateX("+mx()+"px)";place();setTimeout(rs,350)}else rs()};
 k.onpointerup=end;k.onpointercancel=end;
 k.onkeydown=function(e){if(e.key=="Enter"||e.key==" "){e.preventDefault();place()}}}
-function updReq(){if(!ord)return;readOrd();var ol=document.getElementById("olots");if(ol&&ord.opt)ol.textContent=lotTxt(ord);var e=document.getElementById("omg");if(!e)return;var pr=(ord.pm=="LMT"&&ord.price>0)?ord.price:S.px[ord.sym],v=ord.qty*pr,mis=ord.prod=="MIS"&&!ord.opt,m=ord.opt?(ord.side=="B"?v:Math.max(v,.1*upx(S.oc[ord.sym].u)*ord.qty)):v/(mis?LEV:1),ch=Math.min(20,v*.0004),R="\u20B9";
+function updReq(){if(!ord)return;readOrd();if(ord.vr=="ice")icePL();var ol=document.getElementById("olots");if(ol&&ord.opt)ol.textContent=lotTxt(ord);var e=document.getElementById("omg");if(!e)return;var pr=(ord.pm=="LMT"&&ord.price>0)?ord.price:S.px[ord.sym],v=ord.qty*pr,mis=ord.prod=="MIS"&&!ord.opt,m=ord.opt?(ord.side=="B"?v:Math.max(v,.1*upx(S.oc[ord.sym].u)*ord.qty)):v/(mis?LEV:1),ch=Math.min(20,v*.0004),R="\u20B9";
 e.innerHTML='<span>Margin <b>'+R+(ord.opt?Math.round(m).toLocaleString("en-IN"):f2(m))+(mis?' ('+LEV+'x)':'')+'</b> <i>+</i> <b>'+R+f2(ch)+'</b></span><span>Avail. <b>'+R+f2(avail())+'</b></span><button onclick="updReq()" aria-label="Refresh margin">'+RF+'</button>'}
 function refreshOrd(){if(!ord)return;var e2=document.getElementById("ons2");if(e2)e2.innerHTML=ostrip(ord.sym);var e=document.getElementById("ons");if(e&&!e2)e.textContent="\u20B9"+f2(S.px[ord.sym]);updReq()}
 function place(){readOrd();var o=ord;if(!o)return;typ();var l=S.px[o.sym],B=o.side=="B",open=isOpen();
 if(o.qty<1)return showErr("Quantity kam se kam 1 honi chahiye");
 if(o.opt&&o.qty%o.lot)return showErr("Quantity lot size ("+o.lot+") ke multiple mein honi chahiye");
-if(o.opt&&!open&&(o.type=="MKT"||o.type=="SLM"))return showDlg("Error","Market orders are blocked for index options using after market orders(AMO). Try placing MARKET order with <span class=\"lk2\">market protection</span> enabled.");
+if(o.opt&&!open&&!o.mp&&(o.type=="MKT"||o.type=="SLM"))return showDlg("Error","Market orders are blocked for index options using after market orders(AMO). Try placing MARKET order with <span class=\"lk2\">market protection</span> enabled.");
 if((o.type=="LMT"||o.type=="SL")&&!(o.price>0))return showErr("Sahi price daalo");
 if(o.type=="SL"||o.type=="SLM"){if(!(o.trig>0))return showErr("Trigger price daalo");if(B&&o.trig<=l)return showErr("Buy ke liye trigger price LTP se upar hona chahiye");if(!B&&o.trig>=l)return showErr("Sell ke liye trigger price LTP se neeche hona chahiye")}
 showErr("");
+if(o.vr=="ice")return placeIce(o,l,B,open);
 var od={sym:o.sym,side:o.side,qty:o.qty,prod:o.prod,type:o.type,price:o.price,trig:o.trig,amo:!open};
 var now=open&&(o.type=="MKT"||(o.type=="LMT"&&(B?l<=o.price:l>=o.price)));
 if(now){var er=apply(od,l,false);if(er)return showErr(er);toast("Order executed: "+(B?"BUY ":"SELL ")+o.qty+" "+dname(o.sym)+" @ "+f2(l));closeOrd();renderList();if(o.exit)cmpShow(o.qty,dname(o.sym));return}
