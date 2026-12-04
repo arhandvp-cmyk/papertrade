@@ -1050,9 +1050,9 @@ if(S.fd.k!=k){var c={},q;for(q in S.pos)if(S.pos[q].qty)c[q]=S.pos[q].qty;S.fd={
 function dayPos(){var c=(S.fd&&S.fd.carry)||{},o={},q;for(q in S.pos)if(!c[q]||c[q]!=S.pos[q].qty)o[q]=S.pos[q];return o}
 function rollover(){var k=rkey();if(S.day==k)return false;S.day=k;S.hist=[];S.ls=S.ls||{};for(var pk in S.pos){if(S.pos[pk].qty==0)delete S.pos[pk];else S.pos[pk].r=0}
 ALLS().forEach(function(y){var a=S.cd[y]||[];if(a.length){S.dy[y].push([a[0][1],Math.max.apply(null,a.map(function(c){return c[2]})),Math.min.apply(null,a.map(function(c){return c[3]})),a[a.length-1][4]]);if(S.dy[y].length>260)S.dy[y].shift();S.ls[y]=a;S.cd[y]=[]}
-var p=price(y);if(isIx(y))S.ix[y].c=p;else S.cl[y]=p});return true}
+if(liveOn())return;var p=price(y);if(isIx(y))S.ix[y].c=p;else S.cl[y]=p});return true}
 function sess(y){var a=S.cd[y]||[];return a.length?a:((S.ls&&S.ls[y])||a)}
-function tick(){fundsRoll();if(rollover()){renderIx();renderList();drawDet();drawQs()}
+function tick(){fundsRoll();if(rollover()){liveLast=0;renderIx();renderList();drawDet();drawQs()}
 if(liveOn())liveFetch();
 optAll();
 var open=isOpen();if(open!==lastOpen){lastOpen=open;renderList();drawDet()}
