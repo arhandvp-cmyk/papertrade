@@ -319,6 +319,40 @@ html{overflow-x:hidden}
 
 .afp{position:fixed;inset:0;background:var(--bg);display:none;z-index:20;overflow-y:auto;padding-top:env(safe-area-inset-top,0px)}
 .afp.show{display:block}
+.wdh{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;background:var(--hd);padding:14px 12px;font-size:19px;font-weight:600;color:var(--tx2);text-align:center}
+.wdh button{border:0;background:none;color:var(--tx2);padding:6px;display:flex;justify-self:start}
+.wdh svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wdh .dn2{justify-self:end;margin-right:4px}
+.wdtop{background:linear-gradient(var(--bg2) 0,var(--bg2) 120px,var(--bg) 120px);padding:30px 16px 0}
+.wdcard{background:var(--bg);box-shadow:0 1px 8px rgba(0,0,0,.1);padding:22px 12px 22px;border-radius:2px}
+.wdr{display:flex;justify-content:space-between;padding:12px 14px;font-size:17px;color:var(--tx)}
+.wdr:nth-child(even){background:var(--bg2)}
+.wdbal{text-align:center;padding-top:28px}
+.wdbal .l{color:var(--mut);font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px}
+.wdbal .l svg{width:20px;height:20px;stroke:var(--ac);fill:none;stroke-width:2}
+.wdbal .v{font-size:32px;color:var(--tx2);margin:14px 0 18px}
+.wdbal .a{color:#0b57d0;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.wdbal .a svg{width:20px;height:20px;stroke:#0b57d0;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wdo{display:flex;align-items:center;gap:8px;padding:0 16px;margin-top:34px;font-size:20px;color:var(--tx2);cursor:pointer}
+.wdo .rb{width:18px;height:18px;margin:0 4px 0 0}
+.wdi{display:flex;align-items:stretch;margin:34px 16px 0;border:1px solid var(--ln);border-radius:4px;height:68px;overflow:hidden}
+.wdi span{width:43px;background:var(--bg2);color:var(--mut);font-size:26px;display:flex;align-items:center;justify-content:center}
+.wdi input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:24px;color:var(--tx2);padding:0 22px}
+.wdi input::placeholder{color:var(--mut);font-weight:400}
+.wdc{display:block;width:calc(100% - 32px);margin:32px 16px 0;height:64px;border:0;border-radius:3px;background:#0059c1;color:#fff;font-size:20px;font-weight:500}
+.wdn{display:flex;align-items:center;gap:8px;padding:0 16px;margin-top:22px;color:var(--mut);font-size:17px}
+.wdn svg{width:22px;height:22px;flex:none;stroke:var(--mut);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wdn a{color:#0b57d0}
+.wdrh{display:flex;align-items:center;gap:12px;padding:0 16px;margin-top:58px;font-size:28px;color:var(--tx)}
+.wdrh svg{width:24px;height:24px;stroke:var(--tx);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wdl{margin:28px 16px 0;border-top:1px solid var(--ln);padding:22px 0 14px}
+.wdl .t{display:flex;align-items:center;gap:12px;font-size:25px;color:var(--tx2);flex-wrap:wrap}
+.wdl .t i{font-style:normal;font-size:14px;font-weight:600;letter-spacing:.5px;padding:7px 12px;border-radius:2px}
+.wdl .g{background:#4caf50;color:#fff}.wdl .y{background:#fff5e6;color:#f5a623}.wdl .b{background:#e8f0fe;color:#4184f3}.wdl .m{background:var(--ln);color:var(--mut)}
+.wdl .t i.b{margin-left:auto}
+.wdl .q{text-align:right;margin-top:16px;font-size:23px;color:var(--mut)}.wdl .q b{font-weight:400;color:var(--tx2);margin-left:6px}
+.wdl .f{margin-top:22px;font-size:23px;color:var(--mut)}.wdl .f b{font-weight:400;color:var(--tx2);margin-left:6px}
+.wde{padding:18px 16px 0;color:var(--mut);font-size:16px}
 .pgh{display:flex;align-items:center;gap:12px;padding:13px 12px 13px 8px;font-size:20px;font-weight:600;color:var(--tx2)}
 .pgh button{border:0;background:none;color:var(--tx2);padding:6px;display:flex}
 .pgh svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -654,7 +688,7 @@ ix:{"NIFTY 50":{p:25349.65,c:25800.6},"NIFTY BANK":{p:62585.35,c:64635.2},"SENSE
 try{var raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
 if(!S||!S.px||!S.ix)S=fresh();
 if(S.payin==null){S.payin=0;S.payout=0}if(S.name==null)S.name="";if(S.gmail==null)S.gmail="";
-if(!S.live)S.live={url:"",on:false};
+if(!S.live)S.live={url:"",on:false};if(!S.wd)S.wd=[];
 if(!S.oc)S.oc={};
 STOCKS.forEach(function(t){if(S.px[t[0]]==null){S.px[t[0]]=t[1];S.cl[t[0]]=t[1]}});
 (function(){if(!S.px||S.px.TMPV!=null)return;S.px.TMPV=400;S.cl.TMPV=400;
@@ -876,7 +910,7 @@ h='<div class="sec">Account</div>'
 +'<div class="ver">PaperTrade v1 &middot; practice app</div>'}
 if(tab=="funds"){fundsRoll();var DP=dayPos(),u=marginOf(S.pos),e=equity();
 var k=0,R=function(a,b){return'<div class="fr'+(k++%2==0?' s':'')+'"><span>'+a+'</span><span>'+M(f2(b))+'</span></div>'},G=function(){k=0;return'<div class="gap"></div>'};
-h='<div class="fb"><button style="background:var(--up)" onclick="addF()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add funds</button><button style="background:var(--buy)" onclick="wdF()"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8M4 4v5h5"/></svg>Withdraw</button></div><div class="f2" style="margin-top:0"><div onclick="editFunds()"><span>Available cash</span><b>'+M(f2(e))+'</b></div><div><span>Used margin</span><b>'+M(f2(u))+'</b></div></div><div style="height:25px"></div>'+R("Opening balance",S.fd.open)+R("Payin",S.payin-S.fd.p0)+R("Payout",S.payout-S.fd.o0)+R("SPAN",0)+R("Delivery margin",marginOf(DP,"CNC"))+R("Exposure",marginOf(DP,"MIS"))+R("Option premium",0)+G()+R("Collateral (Liquid funds)",0)+R("Collateral (Equity)",0)+R("Total collateral",0)}
+h='<div class="fb"><button style="background:var(--up)" onclick="addF()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add funds</button><button style="background:var(--buy)" onclick="wdF()"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8M3 3v5h5"/></svg>Withdraw</button></div><div class="f2" style="margin-top:0"><div onclick="editFunds()"><span>Available cash</span><b>'+M(f2(e))+'</b></div><div><span>Used margin</span><b>'+M(f2(u))+'</b></div></div><div style="height:25px"></div>'+R("Opening balance",S.fd.open)+R("Payin",S.payin-S.fd.p0)+R("Payout",S.payout-S.fd.o0)+R("SPAN",0)+R("Delivery margin",marginOf(DP,"CNC"))+R("Exposure",marginOf(DP,"MIS"))+R("Option premium",0)+G()+R("Collateral (Liquid funds)",0)+R("Collateral (Equity)",0)+R("Total collateral",0)}
 if(RLRET){RLRET=h;return}document.getElementById("lst").innerHTML=h;dayBar(dayH)}
 function renderAll(){renderNav();renderHdr();renderList()}
 var RT={watch:["wtab",["wl","n50"]],ord:["otab",["open","done"]],port:["ptab",["pos","hold"]],ipo:["itab",["ipo","gs","auc","ca"]]};
@@ -921,7 +955,24 @@ function afPay(m){fundsRoll();var a=parseFloat(document.getElementById("afa").va
 function drawAf(){var CH='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 var rows=[["UPI",'<span style="font:italic 700 20px Inter,sans-serif;letter-spacing:-1px;color:var(--tx2)">UPI</span>'],["BHIM",'<span style="font:italic 700 16px Inter,sans-serif;letter-spacing:-1px;color:var(--tx2)">BHIM</span>'],["Google Pay",'<span style="font:500 20px Inter,sans-serif;display:flex;align-items:center;gap:4px"><b style="font-size:23px;font-weight:700;color:#4285f4">G</b><span style="color:var(--mut)">Pay</span></span>'],["Net Banking",'<span style="border:1px solid var(--ac);color:var(--ac);padding:3px 7px;font-size:11px;line-height:1.1;text-align:center;border-radius:2px"><b style="font-size:15px;font-weight:500;display:block">NET</b>Banking</span>'],["Others",'<svg viewBox="0 0 24 24" style="width:36px;height:36px;stroke:var(--ac);fill:none;stroke-width:1.4;stroke-linejoin:round"><path d="M3 9l9-5 9 5zM5 9v9M9 9v9M15 9v9M19 9v9M3 20h18M4 18h16"/></svg>']];
 document.getElementById("af").innerHTML='<div class="afw"><div class="afh"><button onclick="closeAf()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>Add funds</div><div class="afb">Balance <b>\u20B9'+f2(avail())+'</b></div><div class="afl">Amount</div><div class="afi"><span>\u20B9</span><input id="afa" type="number" inputmode="decimal" min="1" placeholder="Enter amount"></div><div class="afl" style="padding-top:34px">Select bank account</div><div style="border-top:1px solid var(--ln);margin:0 8px"></div><div class="afk2"><span>HDFC BANK LTD &nbsp;*6498</span><i class="rb on" style="--oc:var(--ac)"></i></div><div class="afm" onclick="nf()">Manage bank accounts</div><div class="afk" style="margin-top:34px;border-bottom:0;padding-bottom:12px">Pay with</div>'+rows.map(function(r){return'<div class="afr" onclick="afPay(\''+r[0]+'\')"><div class="lg">'+r[1]+'</div><div class="tx">'+r[0]+'</div>'+CH+'</div>'}).join("")+'</div>'}
-function wdF(){fundsRoll();var a=parseFloat(prompt("Kitne rupaye withdraw karne hain? (Available: "+f2(avail())+")","1000"));if(!(a>0))return;if(a>avail())return toast("Itna available margin nahi hai");S.cash-=a;S.payout+=a;save();toast("\u20B9"+f2(a)+" withdrawn");renderAll()}
+var wdM="reg";
+function wdF(){fundsRoll();wdM="reg";wdDraw()}
+function wdSel(m){wdM=m;["reg","ins","park"].forEach(function(x){var e=document.getElementById("wdo_"+x);if(e)e.classList.toggle("on",x==m)})}
+function wdDraw(){var I=function(p){return'<svg viewBox="0 0 24 24">'+p+'</svg>'},R=function(l,v){return'<div class="wdr"><span>'+l+'</span><span>'+v+'</span></div>'},av=Math.max(0,avail()),rs="\u20B9",n=new Date(),dt=n.getFullYear()+"-"+z2(n.getMonth()+1)+"-"+z2(n.getDate())+" "+z2(n.getHours())+":"+z2(n.getMinutes())+":"+z2(n.getSeconds()),
+qs=[[0,1],[3,1],[6,1],[9,1]].map(function(a){return new Date(n.getFullYear()+(n.getMonth()>=9?1:0),a[0],a[1])}),nq=qs.filter(function(d){return d>n})[0]||qs[0],nqs=nq.getFullYear()+"-"+z2(nq.getMonth()+1)+"-"+z2(nq.getDate()),
+O=function(k,t){return'<div class="wdo" onclick="wdSel(\''+k+'\')"><i class="rb'+(wdM==k?" on":"")+'" id="wdo_'+k+'" style="--oc:#0b57d0"></i>'+t+'</div>'},
+L=(S.wd||[]).map(function(w){return'<div class="wdl"><div class="t">'+w.d+'<i class="'+(w.m=="ins"?"g":"m")+'">'+(w.m=="ins"?"INSTANT":"REGULAR")+'</i><i class="y">PRIMARY</i><i class="b">PROCESSED</i></div><div class="q">Requested<b>'+f2(w.a)+'</b></div><div class="f">Ref. no.<b>'+w.r+'</b></div></div>'}).join("");
+pgShow('<div class="afw"><div class="wdh"><button onclick="closePg()" aria-label="Close">'+I('<path d="M5 5l14 14M19 5L5 19"/>')+'</button>Withdraw<i class="dn2"></i></div>'
++'<div class="wdtop"><div class="wdcard">'+R("Closing balance",rs+f2(av))+R("Unsettled credits (-)",rs+"0.00")+R("Payin (-)",rs+"0.00")+R("Collateral utilised (+)",rs+"0.00")
++'<div class="wdbal"><div class="l">Withdrawable balance '+I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')+'</div><div class="v">'+rs+f2(av)+'</div><div class="a" onclick="nf()">View breakdown '+I('<path d="M4 12h16M14 6l6 6-6 6"/>')+'</div></div></div></div>'
++'<div style="height:6px"></div>'+O("reg","Regular (24-48 hours)")+O("ins","Instant (Max: "+rs+"500000)")+O("park","Park funds in Zerodha Liquid Case ETF")
++'<div class="wdi"><span>'+rs+'</span><input id="wda" type="number" inputmode="decimal" min="1" placeholder="Amount to withdraw"></div>'
++'<button class="wdc" onclick="wdGo()">Continue</button>'
++'<div class="wdn">'+I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'Last updated: '+dt+'</div>'
++'<div class="wdn">'+I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>')+'<span>Next quarterly settlement on '+nqs+'. <a onclick="nf()">Learn more.</a></span></div>'
++'<div class="wdrh">'+I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')+'Recent withdrawals</div>'
++(L||'<div class="wde">No recent withdrawals</div>')+'</div>')}
+function wdGo(){if(wdM=="park")return nf();var a=parseFloat(document.getElementById("wda").value);if(!(a>0))return toast("Pehle amount daalo");if(wdM=="ins"&&a>500000)return toast("Instant withdrawal ka max \u20B9500000 hai");fundsRoll();if(a>avail())return toast("Itna available margin nahi hai");var n=new Date(),r="6"+String(Math.floor(Math.random()*1e11)).padStart(11,"0");S.cash-=a;S.payout+=a;S.eq.push(equity());S.wd=(S.wd||[]);S.wd.unshift({d:n.getFullYear()+"-"+z2(n.getMonth()+1)+"-"+z2(n.getDate()),m:wdM,a:a,r:r});S.wd=S.wd.slice(0,10);save();closePg();toast("\u20B9"+f2(a)+" withdrawn");renderAll()}
 /*SRCH*/
 function openSrch(){var o=document.getElementById("sov");if(!o){o=document.createElement("div");o.id="sov";o.innerHTML='<div class="sh"><button onclick="closeSrch()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="sin" placeholder="Search eg: infy bse, nifty fut" autocomplete="off" autocapitalize="off" oninput="sRender()"></div><div class="sg">Adding to group <b>Default</b></div><div class="stb">'+["#","MF","IPO","Events","Brands","ETF"].map(function(t,i){return'<button class="'+(i?"":"on")+'"'+(i?' onclick="toast(\'Practice mode mein available nahi\')"':"")+'>'+t+'</button>'}).join("")+'</div><div id="sres"></div>';document.body.appendChild(o)}
 o.style.display="flex";var i=document.getElementById("sin");i.value="";sRender();setTimeout(function(){i.focus()},60)}
