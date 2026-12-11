@@ -977,10 +977,27 @@ function wdGo(){if(wdM=="park")return nf();var a=parseFloat(document.getElementB
 function openSrch(){var o=document.getElementById("sov");if(!o){o=document.createElement("div");o.id="sov";o.innerHTML='<div class="sh"><button onclick="closeSrch()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="sin" placeholder="Search eg: infy bse, nifty fut" autocomplete="off" autocapitalize="off" oninput="sRender()"></div><div class="sg">Adding to group <b>Default</b></div><div class="stb">'+["#","MF","IPO","Events","Brands","ETF"].map(function(t,i){return'<button class="'+(i?"":"on")+'"'+(i?' onclick="toast(\'Practice mode mein available nahi\')"':"")+'>'+t+'</button>'}).join("")+'</div><div id="sres"></div>';document.body.appendChild(o)}
 o.style.display="flex";var i=document.getElementById("sin");i.value="";sRender();setTimeout(function(){i.focus()},60)}
 function closeSrch(){var o=document.getElementById("sov");if(o)o.style.display="none";renderList()}
-function sRender(){var v=(document.getElementById("sin").value.trim().toLowerCase().split(/\s+/)[0])||"",r=document.getElementById("sres");if(!v){r.innerHTML="";return}
+var OPTQ={};
+function findU(t){for(var u in OU){if(!OU.hasOwnProperty(u))continue;var n=OU[u].n.toLowerCase(),f=u.toLowerCase().replace(/\s/g,"");if(t==n||t==f)return u}return null}
+function optSearch(q){var t=q.trim().toLowerCase().split(/\s+/),u=findU(t[0]),typ="",k=0,i,x,sp,res=[];
+if(!u||t.length<2)return null;
+for(i=1;i<t.length;i++){x=t[i];if(x=="ce"||x=="call")typ="CE";else if(x=="pe"||x=="put")typ="PE";else if(/^\d+(\.\d+)?$/.test(x))k=+x}
+if(!typ&&!k)return null;
+sp=upx(u);if(!(sp>0))return{u:u,err:"Spot price abhi nahi mila, thodi der baad try karo"};
+expiries(u).forEach(function(ex){chainKs(u,ex.e,sp).ks.forEach(function(K){if(k&&K!=k)return;["CE","PE"].forEach(function(T){if(typ&&T!=typ)return;res.push({u:u,e:ex.e,w:ex.w,k:K,t:T})})})});
+return{u:u,list:res.slice(0,60),n:res.length}}
+function optLbl(c){var a=c.e.split("-"),m=OU[c.u];return m.n+" "+(c.w?z2(+a[2])+ordn(+a[2])+" (W) ":"")+MN[+a[1]-1]+" "+c.k+" "+c.t}
+function optEnsure(s){if(isOpt(s))return true;var c=OPTQ[s];if(!c)return false;optReg(c.u,c.e,c.w,c.k,c.t);return true}
+function sRender(){var raw=document.getElementById("sin").value.trim(),r=document.getElementById("sres"),os=optSearch(raw);
+if(!os){sRenderAll();var q=raw.toLowerCase().replace(/\s+/g,"");if(q&&raw.indexOf(" ")<0){var us=Object.keys(OU).filter(function(u){var n=OU[u].n.toLowerCase(),f=u.toLowerCase().replace(/\s/g,"");return n.indexOf(q)>-1||f.indexOf(q)>-1});us.sort(function(a,b){var na=OU[a].n.toLowerCase(),nb=OU[b].n.toLowerCase();return(nb.indexOf(q)==0)-(na.indexOf(q)==0)});if(us.length){var ch=us.slice(0,8).map(function(u){return'<div class="w" onclick="sChain(\''+u+'\')"><div><div class="s">'+esc(u)+' option chain</div><div class="e">Saare strikes aur expiries dekho</div></div></div>'}).join("");r.innerHTML=ch+r.innerHTML}}return}
+if(os.err){r.innerHTML='<div class="sno">'+esc(os.err)+'</div>';return}
+r.innerHTML=os.list.length?os.list.map(function(c){var s=osym(c.u,c.e,c.w,c.k,c.t);OPTQ[s]=c;var a=S.wl.indexOf(s)>-1;return'<div class="w" onclick="sOpen(\''+s+'\')"><div><div class="s">'+esc(optLbl(c))+'</div><div class="e">'+(/^(SENSEX|BANKEX)/i.test(c.u)?"BFO":"NFO")+'</div></div><div class="acts" style="display:flex"><button class="pl'+(a?" on":"")+'" onclick="event.stopPropagation();sAdd(\''+s+'\')" aria-label="Add">'+(a?"\u2713":"+")+'</button></div></div>'}).join(""):'<div class="sno">No contracts mile</div>'}
+function sOpen(s){optEnsure(s);openQs(s)}
+function sChain(u){closeSrch();openChain(u)}
+function sRenderAll(){var v=(document.getElementById("sin").value.trim().toLowerCase().split(/\s+/)[0])||"",r=document.getElementById("sres");if(!v){r.innerHTML="";return}
 var l=ALLS().filter(function(s){return s.toLowerCase().indexOf(v)>-1}).sort(function(a,b){return(b.toLowerCase().indexOf(v)==0)-(a.toLowerCase().indexOf(v)==0)});
 r.innerHTML=l.length?l.map(function(s){var a=S.wl.indexOf(s)>-1;return'<div class="w" onclick="openQs(\''+s+'\')"><div><div class="s">'+esc(s)+'</div><div class="e">'+exch(s)+'</div></div><div class="acts" style="display:flex"><button class="pl'+(a?" on":"")+'" onclick="event.stopPropagation();sAdd(\''+s+'\')" aria-label="Add">'+(a?"\u2713":"+")+'</button></div></div>'}).join(""):'<div class="sno">No results</div>'}
-function sAdd(s){toggleWl(s);sRender()}
+function sAdd(s){optEnsure(s);toggleWl(s);sRender()}
 function toggleWl(sym){var i=S.wl.indexOf(sym);if(i>-1){S.wl.splice(i,1);toast(sym+" removed")}else{if(S.wl.length>=250)return toast("Watchlist full");S.wl.push(sym);toast(sym+" added")}save();var c=document.getElementById("cnt");if(c)c.textContent=S.wl.length+"/250";renderList()}
 function showChart(){var e=S.eq,mn=Math.min.apply(null,e),mx=Math.max.apply(null,e);if(mx==mn){mx+=1;mn-=1}
 var pts=e.map(function(v,i){return(i/Math.max(1,e.length-1)*300).toFixed(1)+","+(100-(v-mn)/(mx-mn)*90-5).toFixed(1)}).join(" ");
@@ -1415,7 +1432,8 @@ else{if(pd!==dk){cand2.push([xx2,pd!==null&&dd.getUTCDate()<=3&&span>6?MLN[dd.ge
 if(span<=3&&j>i0){var hm=dd.getUTCHours()*60+dd.getUTCMinutes(),pv=new Date(T(j-1)+19800000),hp=pv.getUTCHours()*60+pv.getUTCMinutes();if(hp<720&&hm>=720&&Math.floor((T(j-1)+19800000)/86400000)==dk)cand2.push([xx2,"12:00"])}}}
 cand2.forEach(function(q){if(q[0]-lastX>78&&q[0]<pw-4&&q[0]>12){xl+='<text x="'+q[0].toFixed(1)+'" y="'+(PT+ph+P2+17)+'" font-size="11" text-anchor="middle" fill="var(--tx2)">'+q[1]+'</text>';lastX=q[0]}});
 var gear='<g transform="translate('+(pw+AX/2-7)+','+(PT+ph+P2+5)+')" fill="none" stroke="var(--tx)" stroke-width="1.3"><circle cx="7" cy="7" r="2.2"/><circle cx="7" cy="7" r="5.6" stroke-dasharray="2.6 1.9"/></g>';
-host.innerHTML='<svg width="'+W+'" height="'+H+'"><clipPath id="pcl"><rect x="0" y="0" width="'+pw+'" height="'+H+'"/></clipPath><line x1="'+pw+'" x2="'+pw+'" y1="0" y2="'+H+'" stroke="var(--ln)"/>'+g+'<g clip-path="url(#pcl)">'+vb+cs+ovl+lines+ds+ps+'<g>'+xl+'</g></g>'+pax+tags+xh+gear+'</svg>';
+var pln='';Object.keys(S.pos||{}).forEach(function(k){var p=S.pos[k];if(!p||p.sym!=y||!p.qty||!(p.avg>0))return;var yy=Y(p.avg);if(!(yy>=PT&&yy<=PT+ph))return;var col2=p.qty>0?CU:CD;pln+='<line x1="0" x2="'+pw+'" y1="'+yy.toFixed(1)+'" y2="'+yy.toFixed(1)+'" stroke="'+col2+'" stroke-width="1.2" stroke-dasharray="5 4"/><text x="6" y="'+(yy-4).toFixed(1)+'" font-size="10.5" font-weight="600" fill="'+col2+'">'+(p.qty>0?"BUY ":"SELL ")+Math.abs(p.qty)+" @ "+cpFmt(p.avg)+'</text>'});
+host.innerHTML='<svg width="'+W+'" height="'+H+'"><clipPath id="pcl"><rect x="0" y="0" width="'+pw+'" height="'+H+'"/></clipPath><line x1="'+pw+'" x2="'+pw+'" y1="0" y2="'+H+'" stroke="var(--ln)"/>'+g+'<g clip-path="url(#pcl)">'+vb+cs+ovl+pln+lines+ds+ps+'<g>'+xl+'</g></g>'+pax+tags+xh+gear+'</svg>';
 cp.geo={cw:cw,pw:pw,first:first,n:n,N:N,Y:Y,Yi:Yi,PT:PT,ph:ph}}
 /* ---- drawing toolbar ---- */
 var ICN={pen:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19z"/></svg>',tpl:'<svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="1.5"/><circle cx="12" cy="7" r="1.5"/><circle cx="7" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><path d="M17 5v14M14 9l3-3 3 3"/></svg>',tr:'<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13M10.5 11v5.5M13.5 11v5.5"/></svg>',dots:'<svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4" style="fill:currentColor"/><circle cx="12" cy="12" r="1.4" style="fill:currentColor"/><circle cx="18.5" cy="12" r="1.4" style="fill:currentColor"/></svg>',
