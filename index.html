@@ -443,6 +443,8 @@ sup{font-size:.6em;line-height:0}
 .wb{display:inline-block;width:15px;height:15px;border-radius:50%;background:#9ec3f7;color:#fff;font-size:9px;line-height:15px;text-align:center;font-weight:700;vertical-align:middle}
 .w .pl{width:32px;height:32px;border-radius:8px;border:1.5px solid #2f7bf6;background:#fff;color:#2f7bf6;font-size:22px;line-height:1;padding:0}
 .w .pl.on{background:#2ecc40;border-color:#2ecc40;color:#fff}
+.w .pl{width:28px;height:28px;border-radius:4px;border:1.5px solid #3b82f6;background:#fff;color:#3b82f6;font-size:20px;font-weight:300;line-height:1;padding:0}
+.w .pl.on{background:#4caf50;border-color:#4caf50;color:#fff;font-weight:400}
 .ocz{font-size:11.5px;color:var(--mut);text-align:center;padding:2px 10px calc(10px + env(safe-area-inset-bottom,0px))}
 .ps{padding:14px 16px 16px}.ps .qa{font-size:15px;color:var(--mut)}.ps .qa b{font-weight:400;color:var(--tx2)}.ps .qa b.bl{color:var(--ac)}
 .tag2{background:#ece9f7;color:#6b50b8;font-size:14.5px;padding:7px 12px;border-radius:2px;letter-spacing:.3px}
@@ -981,7 +983,7 @@ pgShow('<div class="afw"><div class="wdh"><button onclick="closePg()" aria-label
 +(L||'<div class="wde">No recent withdrawals</div>')+'</div>')}
 function wdGo(){if(wdM=="park")return nf();var a=parseFloat(document.getElementById("wda").value);if(!(a>0))return toast("Pehle amount daalo");if(wdM=="ins"&&a>500000)return toast("Instant withdrawal ka max \u20B9500000 hai");fundsRoll();if(a>avail())return toast("Itna available margin nahi hai");var n=new Date(),r="6"+String(Math.floor(Math.random()*1e11)).padStart(11,"0");S.cash-=a;S.payout+=a;S.eq.push(equity());S.wd=(S.wd||[]);S.wd.unshift({d:n.getFullYear()+"-"+z2(n.getMonth()+1)+"-"+z2(n.getDate()),m:wdM,a:a,r:r});S.wd=S.wd.slice(0,10);save();closePg();toast("\u20B9"+f2(a)+" withdrawn");renderAll()}
 /*SRCH*/
-function openSrch(){var o=document.getElementById("sov");if(!o){o=document.createElement("div");o.id="sov";o.innerHTML='<div class="sh"><button onclick="closeSrch()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="sin" placeholder="Search eg: infy bse, nifty fut" autocomplete="off" autocapitalize="off" oninput="sRender()"></div><div class="sg">Adding to group <b>Default</b></div><div class="stb">'+["#","MF","IPO","Events","Brands","ETF"].map(function(t,i){return'<button class="'+(i?"":"on")+'"'+(i?' onclick="toast(\'Practice mode mein available nahi\')"':"")+'>'+t+'</button>'}).join("")+'</div><div id="sres"></div>';document.body.appendChild(o)}
+function openSrch(){var o=document.getElementById("sov");if(!o){o=document.createElement("div");o.id="sov";o.innerHTML='<div class="sh"><button onclick="closeSrch()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="sin" placeholder="Search eg: infy bse, nifty fut" autocomplete="off" autocapitalize="off" oninput="sRender()"></div><div class="sg">Adding to group <b>Default</b></div><div class="stb">'+["#","MF","IPO","Events","Brands","ETF","G-Sec"].map(function(t,i){return'<button class="'+(i?"":"on")+'"'+(i?' onclick="toast(\'Practice mode mein available nahi\')"':"")+'>'+t+'</button>'}).join("")+'</div><div id="sres"></div>';document.body.appendChild(o)}
 o.style.display="flex";var i=document.getElementById("sin");i.value="";sRender();setTimeout(function(){i.focus()},60)}
 function closeSrch(){var o=document.getElementById("sov");if(o)o.style.display="none";renderList()}
 var OPTQ={};
@@ -989,13 +991,14 @@ function findU(t){for(var u in OU){if(!OU.hasOwnProperty(u))continue;var n=OU[u]
 function optSearch(q){var t=q.trim().toLowerCase().split(/\s+/),u=findU(t[0]),typ="",k=0,i,x,sp,res=[];
 if(t.length==1&&/^\d+(\.\d+)?$/.test(t[0])){k=+t[0];
 Object.keys(OU).forEach(function(iu){if(!/^(NIFTY|BANKNIFTY|SENSEX|NIFTY BANK|NIFTY 50)$/i.test(iu)&&!/NIFTY|SENSEX/i.test(iu))return;var s0=upx(iu);if(!(s0>0))return;expiries(iu).forEach(function(ex){chainKs(iu,ex.e,s0).ks.forEach(function(K){if(K!=k)return;["CE","PE"].forEach(function(T){res.push({u:iu,e:ex.e,w:ex.w,k:K,t:T})})})})});
-if(!res.length)return{u:null,list:[],n:0};return{u:null,list:res.slice(0,60),n:res.length}}
+if(!res.length)return{u:null,list:[],n:0};res.sort(optCmp);return{u:null,list:res.slice(0,80),n:res.length}}
 if(!u||t.length<2)return null;
 for(i=1;i<t.length;i++){x=t[i];if(x=="ce"||x=="call")typ="CE";else if(x=="pe"||x=="put")typ="PE";else if(/^\d+(\.\d+)?$/.test(x))k=+x}
 if(!typ&&!k)return null;
 sp=upx(u);if(!(sp>0))return{u:u,err:"Spot price abhi nahi mila, thodi der baad try karo"};
 expiries(u).forEach(function(ex){chainKs(u,ex.e,sp).ks.forEach(function(K){if(k&&K!=k)return;["CE","PE"].forEach(function(T){if(typ&&T!=typ)return;res.push({u:u,e:ex.e,w:ex.w,k:K,t:T})})})});
 return{u:u,list:res.slice(0,60),n:res.length}}
+function optCmp(p,q){var a=p.e.split("-"),b=q.e.split("-"),ma=+a[0]*12+ +a[1],mb=+b[0]*12+ +b[1];if(ma!==mb)return ma-mb;var wp=p.w?1:0,wq=q.w?1:0;if(wp!==wq)return wp-wq;return p.e<q.e?-1:p.e>q.e?1:0}
 function optLbl(c){var a=c.e.split("-"),m=OU[c.u];return m.n+" "+(c.w?z2(+a[2])+"<sup>"+ordn(+a[2])+"</sup> <span class=\"wb\">W</span> ":"")+MN[+a[1]-1]+" "+c.k+" "+c.t}
 function optSub(c){if(!c.w)return"";var a=c.e.split("-");return(+a[2])+" "+MN[+a[1]-1]+" WEEKLY"}
 function optEnsure(s){if(isOpt(s))return true;var c=OPTQ[s];if(!c)return false;optReg(c.u,c.e,c.w,c.k,c.t);return true}
@@ -1004,14 +1007,14 @@ function optAtmList(u){var sp=upx(u),out=[];if(!(sp>0))return out;expiries(u).sl
 function sRender(){var raw=document.getElementById("sin").value.trim(),r=document.getElementById("sres"),os=optSearch(raw);
 if(!os){sRenderAll();var q=raw.toLowerCase().replace(/\s+/g,"");if(q&&raw.indexOf(" ")<0){var us=Object.keys(OU).filter(function(u){var n=OU[u].n.toLowerCase(),f=u.toLowerCase().replace(/\s/g,"");return n.indexOf(q)>-1||f.indexOf(q)>-1});us.sort(function(a,b){var na=OU[a].n.toLowerCase(),nb=OU[b].n.toLowerCase();return(nb.indexOf(q)==0)-(na.indexOf(q)==0)});if(us.length&&us.length<=2){var ex="";us.forEach(function(u){ex+=optAtmList(u).slice(0,30).map(optRow).join("")});r.innerHTML=r.innerHTML+ex}}return}
 if(os.err){r.innerHTML='<div class="sno">'+esc(os.err)+'</div>';return}
-r.innerHTML=os.list.length?os.list.slice().sort(function(p,q){return p.w-q.w}).map(optRow).join(""):'<div class="sno">No contracts mile</div>'}
+r.innerHTML=os.list.length?os.list.slice().sort(optCmp).map(optRow).join(""):'<div class="sno">No contracts mile</div>'}
 function sOpen(s){optEnsure(s);openQs(s)}
 function sChain(u){closeSrch();openChain(u)}
 function sRenderAll(){var v=(document.getElementById("sin").value.trim().toLowerCase().split(/\s+/)[0])||"",r=document.getElementById("sres");if(!v){r.innerHTML="";return}
 var l=ALLS().filter(function(s){return s.toLowerCase().indexOf(v)>-1}).sort(function(a,b){return(b.toLowerCase().indexOf(v)==0)-(a.toLowerCase().indexOf(v)==0)});
 r.innerHTML=l.length?l.map(function(s){var a=S.wl.indexOf(s)>-1;return'<div class="w" onclick="openQs(\''+s+'\')"><div><div class="s">'+esc(s)+'</div><div class="e">'+exch(s)+'</div></div><div class="acts" style="display:flex"><button class="pl'+(a?" on":"")+'" onclick="event.stopPropagation();sAdd(\''+s+'\')" aria-label="Add">'+(a?"\u2713":"+")+'</button></div></div>'}).join(""):'<div class="sno">No results</div>'}
 function sAdd(s){optEnsure(s);toggleWl(s);sRender()}
-function toggleWl(sym){var i=S.wl.indexOf(sym);if(i>-1){S.wl.splice(i,1);toast(sym+" removed")}else{if(S.wl.length>=250)return toast("Watchlist full");S.wl.push(sym);toast(sym+" added")}save();var c=document.getElementById("cnt");if(c)c.textContent=S.wl.length+"/250";renderList()}
+function toggleWl(sym){var i=S.wl.indexOf(sym);if(i>-1){S.wl.splice(i,1);toast("Removed from watchlist")}else{if(S.wl.length>=250)return toast("Watchlist full");S.wl.push(sym);toast("Added to watchlist")}save();var c=document.getElementById("cnt");if(c)c.textContent=S.wl.length+"/250";renderList()}
 function showChart(){var e=S.eq,mn=Math.min.apply(null,e),mx=Math.max.apply(null,e);if(mx==mn){mx+=1;mn-=1}
 var pts=e.map(function(v,i){return(i/Math.max(1,e.length-1)*300).toFixed(1)+","+(100-(v-mn)/(mx-mn)*90-5).toFixed(1)}).join(" ");
 var d=equity()-base();
@@ -1614,7 +1617,7 @@ function ocFoot(u,e,sp,atm,c){var st=optPrice(u,e,atm,"CE")+optPrice(u,e,atm,"PE
 function ocPx(sp,d,pc){return'<b class="'+cls(d)+'">'+f2(sp)+'</b> '+f2(Math.abs(d))+' ('+Math.abs(pc).toFixed(2)+'%)'}
 function drawChain(reset){if(!oc.open)return;var u=oc.u,c=OU[u],sp=upx(u),cl=ucl(u),d=sp-cl,pc=d/cl*100,st=c.step,e=oc.e,CK=chainKs(u,e,sp),atm=CK.atm,el=document.getElementById("ocp"),sig=u+"|"+e+"|"+oc.asc+"|"+atm+"|"+(CK.real?1:0);
 if(!reset&&oc.sig==sig&&el.querySelector(".ocs")){el.querySelector(".ocq .px").innerHTML=ocPx(sp,d,pc);
-el.querySelectorAll(".orw").forEach(function(r){var K=+r.getAttribute("data-k"),v=ocVals(u,e,K,sp),lt=r.querySelectorAll(".lt");r.children[0].innerHTML=ocOI(u,e,K,sp,"CE");r.children[4].innerHTML=ocOI(u,e,K,sp,"PE");
+el.querySelectorAll(".orw").forEach(function(r){var K=+r.getAttribute("data-k"),v=ocVals(u,e,K,sp),lt=r.querySelectorAll(".lt");r.children[0].textContent=v.ivc;r.children[4].textContent=v.ivp;
 lt[0].className="lt"+(K<sp?" itm":"");lt[1].className="lt"+(K>sp?" itm":"");
 lt[0].querySelector("b").textContent=f2(v.cp);lt[1].querySelector("b").textContent=f2(v.pp);
 var a=lt[0].querySelector("i"),b=lt[1].querySelector("i");a.textContent=v.cc.toFixed(2)+"%";a.className=cls(v.cc);b.textContent=v.pc.toFixed(2)+"%";b.className=cls(v.pc)});
@@ -1622,12 +1625,12 @@ el.querySelector(".ocf").innerHTML=ocFoot(u,e,sp,atm,c);var zz=el.querySelector(
 oc.sig=sig;var old=el.querySelector(".ocs"),top=old?old.scrollTop:0,chs=el.querySelector(".occh"),cl2=chs?chs.scrollLeft:0;
 var rows="",i,ks=CK.ks.slice();if(!oc.asc)ks.reverse();
 ks.forEach(function(K){var v=ocVals(u,e,K,sp);
-rows+='<div class="orw'+(K==atm?' at':'')+'" data-k="'+K+'"><div class="ocoi">'+ocOI(u,e,K,sp,"CE")+'</div><div class="lt'+(K<sp?' itm':'')+'" onclick="ocTap('+K+',\'CE\')"><b>'+f2(v.cp)+'</b><i class="'+cls(v.cc)+'">'+v.cc.toFixed(2)+'%</i></div><div class="sk"><span>'+K+'</span></div><div class="lt'+(K>sp?' itm':'')+'" onclick="ocTap('+K+',\'PE\')"><b>'+f2(v.pp)+'</b><i class="'+cls(v.pc)+'">'+v.pc.toFixed(2)+'%</i></div><div class="ocoi">'+ocOI(u,e,K,sp,"PE")+'</div></div>'});
+rows+='<div class="orw'+(K==atm?' at':'')+'" data-k="'+K+'"><div>'+v.ivc+'</div><div class="lt'+(K<sp?' itm':'')+'" onclick="ocTap('+K+',\'CE\')"><b>'+f2(v.cp)+'</b><i class="'+cls(v.cc)+'">'+v.cc.toFixed(2)+'%</i></div><div class="sk"><span>'+K+'</span></div><div class="lt'+(K>sp?' itm':'')+'" onclick="ocTap('+K+',\'PE\')"><b>'+f2(v.pp)+'</b><i class="'+cls(v.pc)+'">'+v.pc.toFixed(2)+'%</i></div><div>'+v.ivp+'</div></div>'});
 var chips=oc.ex.map(function(x){var a=x.e.split("-");return'<button class="chip'+(x.e==e?" on":"")+'" onclick="ocSetE(\''+x.e+'\')">'+(+a[2])+' '+MN[+a[1]-1].charAt(0)+MN[+a[1]-1].slice(1).toLowerCase()+' ('+dlab(x.e)+')'+(x.w?'<i class="wb">W</i>':'')+'</button>'}).join("");
 var G=function(p){return'<svg viewBox="0 0 24 24">'+p+'</svg>'};
 el.innerHTML='<div class="ocw"><div class="och"><button onclick="closeChain()" aria-label="Back">'+G('<path d="M15 5l-7 7 7 7"/>')+'</button><div class="ocn"><button onclick="toast(\'OI data practice app mein nahi hai\')">OI</button><button class="on">Greeks</button></div><div class="ocr"><button onclick="nf()" aria-label="Basket">'+G('<path d="M3 4h2.5l2 11h10l2-8H7M10 20h.01M17 20h.01"/>')+'</button><button class="bl" onclick="nf()" aria-label="Analytics">'+G('<path d="M6 20V10M12 20V4M18 20v-7"/>')+'</button><button onclick="nf()" aria-label="More">'+G('<circle cx="12" cy="5" r="1.6" style="fill:currentColor"/><circle cx="12" cy="12" r="1.6" style="fill:currentColor"/><circle cx="12" cy="19" r="1.6" style="fill:currentColor"/>')+'</button></div></div>'
 +'<div class="card ocq" onclick="ocSwap()">'+SV.search+'<span class="un">'+u+'</span><span class="px">'+ocPx(sp,d,pc)+'</span></div>'
-+'<div class="ocb"><div class="occh">'+chips+'</div><div class="oth"><div>OI (in lakhs)</div><div>Call LTP</div><div class="sk" onclick="oc.asc=!oc.asc;drawChain(true)">Strike <svg viewBox="0 0 24 24" style="transform:rotate('+(oc.asc?0:180)+'deg)"><path d="M6 15l6-6 6 6"/></svg></div><div>Put LTP</div><div>OI (in lakhs)</div></div><div class="ocs">'+rows+'</div>'
++'<div class="ocb"><div class="occh">'+chips+'</div><div class="oth"><div>IV</div><div>Call LTP</div><div class="sk" onclick="oc.asc=!oc.asc;drawChain(true)">Strike <svg viewBox="0 0 24 24" style="transform:rotate('+(oc.asc?0:180)+'deg)"><path d="M6 15l6-6 6 6"/></svg></div><div>Put LTP</div><div>IV</div></div><div class="ocs">'+rows+'</div>'
 +'<div class="ocf">'+ocFoot(u,e,sp,atm,c)+'</div><div class="ocz">'+ocNote(u,e,CK.ks)+'</div></div></div>';
 var sc=el.querySelector(".ocs"),cc=el.querySelector(".occh");
 if(reset){var a=sc.querySelector(".at");if(a)sc.scrollTop=a.offsetTop-sc.clientHeight/2+30;var on=cc.querySelector(".chip.on");cc.scrollLeft=on?Math.max(0,on.offsetLeft-12):0}else{sc.scrollTop=top;cc.scrollLeft=cl2}}
