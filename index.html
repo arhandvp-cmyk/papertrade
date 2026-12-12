@@ -436,6 +436,7 @@ sup{font-size:.6em;line-height:0}
 .orw.at .sk span{background:#3f3f54;color:#fff;padding:12px 18px;border-radius:6px}
 .ocf{display:flex;justify-content:space-around;padding:12px 6px 4px;box-shadow:0 -1px 6px rgba(0,0,0,.08);text-align:center;font-size:14px;color:var(--mut);flex:none}
 .ocf b{display:block;font-size:19px;font-weight:600;color:var(--tx2);margin-top:4px}
+.ocoi{position:relative;overflow:hidden}.ocoi b,.ocoi i{display:block;position:relative;z-index:1}.ocoi i{font-style:normal;font-size:11px}.ocoi .ob{position:absolute;left:0;bottom:0;height:3px;opacity:.85}.ocoi .ob-c{background:var(--up)}.ocoi .ob-p{background:var(--dn)}.dep{padding:6px 16px 14px;font-size:13px}.dep .dr{display:grid;grid-template-columns:repeat(6,1fr);padding:5px 0;text-align:right}.dep .dr span:nth-child(-n+3){text-align:left}.dep .dh{color:var(--mut)}.dep .bd{color:var(--buy)}.dep .of{color:var(--dn)}
 .ocz{font-size:11.5px;color:var(--mut);text-align:center;padding:2px 10px calc(10px + env(safe-area-inset-bottom,0px))}
 .ps{padding:14px 16px 16px}.ps .qa{font-size:15px;color:var(--mut)}.ps .qa b{font-weight:400;color:var(--tx2)}.ps .qa b.bl{color:var(--ac)}
 .tag2{background:#ece9f7;color:#6b50b8;font-size:14.5px;padding:7px 12px;border-radius:2px;letter-spacing:.3px}
@@ -995,7 +996,7 @@ function optEnsure(s){if(isOpt(s))return true;var c=OPTQ[s];if(!c)return false;o
 function optRow(c){var s=osym(c.u,c.e,c.w,c.k,c.t);OPTQ[s]=c;var a=S.wl.indexOf(s)>-1;return'<div class="w" onclick="sOpen(\''+s+'\')"><div><div class="s">'+esc(optLbl(c))+'</div><div class="e">'+(/^(SENSEX|BANKEX)/i.test(c.u)?"BFO":"NFO")+" \u00b7 "+optSub(c)+'</div></div><div class="acts" style="display:flex"><button class="pl'+(a?" on":"")+'" onclick="event.stopPropagation();sAdd(\''+s+'\')" aria-label="Add">'+(a?"\u2713":"+")+'</button></div></div>'}
 function optAtmList(u){var sp=upx(u),out=[];if(!(sp>0))return out;expiries(u).slice(0,3).forEach(function(ex){var ks=chainKs(u,ex.e,sp).ks.slice().sort(function(a,b){return Math.abs(a-sp)-Math.abs(b-sp)}).slice(0,8).sort(function(a,b){return a-b});ks.forEach(function(K){["CE","PE"].forEach(function(T){out.push({u:u,e:ex.e,w:ex.w,k:K,t:T})})})});return out.slice(0,60)}
 function sRender(){var raw=document.getElementById("sin").value.trim(),r=document.getElementById("sres"),os=optSearch(raw);
-if(!os){sRenderAll();var q=raw.toLowerCase().replace(/\s+/g,"");if(q&&raw.indexOf(" ")<0){var us=Object.keys(OU).filter(function(u){var n=OU[u].n.toLowerCase(),f=u.toLowerCase().replace(/\s/g,"");return n.indexOf(q)>-1||f.indexOf(q)>-1});us.sort(function(a,b){var na=OU[a].n.toLowerCase(),nb=OU[b].n.toLowerCase();return(nb.indexOf(q)==0)-(na.indexOf(q)==0)});var ch=us.slice(0,8).map(function(u){return'<div class="w" onclick="sChain(\''+u+'\')"><div><div class="s">'+esc(u)+' option chain</div><div class="e">Saare strikes aur expiries dekho</div></div></div>'}).join("");var eu=findU(q),ex=eu?optAtmList(eu).map(optRow).join(""):"";if(us.length)r.innerHTML=ch+ex+r.innerHTML}return}
+if(!os){sRenderAll();var q=raw.toLowerCase().replace(/\s+/g,"");if(q&&raw.indexOf(" ")<0){var us=Object.keys(OU).filter(function(u){var n=OU[u].n.toLowerCase(),f=u.toLowerCase().replace(/\s/g,"");return n.indexOf(q)>-1||f.indexOf(q)>-1});us.sort(function(a,b){var na=OU[a].n.toLowerCase(),nb=OU[b].n.toLowerCase();return(nb.indexOf(q)==0)-(na.indexOf(q)==0)});if(us.length&&us.length<=2){var ex="";us.forEach(function(u){ex+=optAtmList(u).slice(0,30).map(optRow).join("")});r.innerHTML=r.innerHTML+ex}}return}
 if(os.err){r.innerHTML='<div class="sno">'+esc(os.err)+'</div>';return}
 r.innerHTML=os.list.length?os.list.map(optRow).join(""):'<div class="sno">No contracts mile</div>'}
 function sOpen(s){optEnsure(s);openQs(s)}
@@ -1198,6 +1199,7 @@ var I={chart:'<svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></sv
 var h='<div class="qh"><div class="qt">'+dnameH(y)+'</div><div class="qs2"><span>'+exch(y)+'</span><span>'+f2(pr)+'</span><span class="'+cls(d)+'">'+(d>0?"+":"")+f2(d)+' ('+(pc>=0?"+":"")+pc.toFixed(2)+'%)</span></div></div>';
 if(!ix)h+='<div class="qb"><button style="background:var(--buy)" onclick="qsTrade(\'B\')">BUY</button><button style="background:var(--dn)" onclick="qsTrade(\'S\')">SELL</button></div>';
 h+='<div class="qr"><button class="ql" onclick="qsChart(\''+y+'\')">'+I.chart+'View chart</button>'+(isOpt(y)?"":'<button class="ql" onclick="'+(OU[y]?"closeQs();openChain(\'"+y+"\')":"nf()")+'">'+I.chain+'Option chain</button>')+'</div><div class="qr"><button class="ql" onclick="setAlert(\''+y+'\')">'+I.bell+'Set alert</button><button class="ql" onclick="addNote(\''+y+'\')">'+I.note+'Add notes</button>'+(ix?"":'<button class="ql" onclick="nf()">'+I.gtt+'Create GTT</button>')+'</div>';
+if(isOpt(y))h+=optDepth(y,pr);
 var nt=S.notes&&S.notes[y];if(nt)h+='<div class="qn">Note: '+esc(nt)+'</div>';
 (S.al||[]).forEach(function(al,i){if(al.sym==y)h+='<div class="qn" onclick="clrAl('+i+')">Alert '+(al.dir>0?"\u25B2 ":"\u25BC ")+f2(al.px)+' \u00B7 tap to remove</div>'});
 if(!ix)h+=depthHTML(y,pr,open);
@@ -1530,7 +1532,23 @@ function olStore(ol,j){if(Object.keys(OL).length>600)OL={};ol.forEach(function(s
 if(s.charAt(0)=="s"){if(q.k&&q.k.length)STK[s.slice(2)]={k:q.k,t:Date.now()};return}
 if(!(q.p>0))return;var key=s.slice(2),o=OL[key]||{};o.p=Math.round(q.p*100)/100;if(q.c>0)o.c=q.c;o.t=Date.now();OL[key]=o})}
 function ivImp(S0,K,T,px,t){if(!(T>0)||!(px>0))return 0;var ins=t=="CE"?Math.max(0,S0-K):Math.max(0,K-S0);if(px<=ins+.06)return 0;var lo=.01,hi=3,m,i;for(i=0;i<40;i++){m=(lo+hi)/2;if(bs(S0,K,T,m,t)>px)hi=m;else lo=m}return(lo+hi)/2}
-function ocNote(u,e,ks){var n=0;ks.forEach(function(K){if(olFresh(OL[okey(u,e,K,"CE")]))n++;if(olFresh(OL[okey(u,e,K,"PE")]))n++});return n?"Live prices (Upstox): "+n+"/"+ks.length*2+" contracts live"+(n<ks.length*2?", baaki model price":""):"Model prices (Black-Scholes, live spot + India VIX). Exchange quotes nahi."}
+function ocHash(s){var h=0,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%100003;return h}
+var DPD={},depBusy=false;
+function depKeys(){var out=[],seen={};function a(u,e,k,t){var key="o~"+okey(u,e,k,t);if(!seen[key]){seen[key]=1;out.push(key)}}
+if(oc.open&&OU[oc.u]&&oc.e&&expMs(oc.e)>Date.now()){chainKs(oc.u,oc.e,upx(oc.u)).ks.forEach(function(K){a(oc.u,oc.e,K,"CE");a(oc.u,oc.e,K,"PE")})}
+if(typeof qsym!=="undefined"&&qsym&&isOpt(qsym)){var m=S.oc[qsym];a(m.u,m.e,m.k,m.t)}
+return out.slice(0,130)}
+function depTick(){if(!liveOn()||depBusy||document.hidden||!isOpen())return;var ks=depKeys();if(!ks.length)return;depBusy=true;
+fetch(S.live.url+"?s="+encodeURIComponent(ks.join(","))+"&f=1&dp=1&_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){ks.forEach(function(y){var d=j[y];if(d&&d.bids)DPD[y.slice(2)]=d});if(oc.open)drawChain(false);if(typeof qsym!=="undefined"&&qsym&&isOpt(qsym))drawQs()}).catch(function(){}).then(function(){depBusy=false})}
+setInterval(depTick,2500);
+function ocMaxOI(u,e,ks){var mx=0;ks.forEach(function(K){["CE","PE"].forEach(function(t){var d=DPD[okey(u,e,K,t)];if(d&&d.oi>mx)mx=d.oi})});return mx}
+function ocOI(u,e,K,sp,t){var d=DPD[okey(u,e,K,t)];if(!d||!(d.oi>0))return'<b>-</b>';var mx=ocMaxOI(oc.u,oc.e,oc.ex.length?chainKs(oc.u,oc.e,upx(oc.u)).ks:[K]),bar=mx?Math.min(100,d.oi/mx*100):0;
+return'<b>'+(d.oi/100000).toFixed(2)+'</b><span class="ob '+(t=="CE"?"ob-c":"ob-p")+'" style="width:'+bar.toFixed(0)+'%"></span>'}
+function optDepth(y,pr){var m=S.oc[y],d=m?DPD[okey(m.u,m.e,m.k,m.t)]:null,hd='<div class="dr dh"><span>Bid</span><span>Orders</span><span>Qty</span><span>Offer</span><span>Orders</span><span>Qty</span></div>';
+if(!d||!d.bids)return'<div class="dep">'+hd+'<div class="dr"><span>-</span></div></div>';var rows="",i;
+for(i=0;i<5;i++){var b=d.bids[i]||{},s=d.asks[i]||{};rows+='<div class="dr"><span class="bd">'+(b.p?f2(b.p):"-")+'</span><span>'+(b.o||"-")+'</span><span>'+(b.q||"-")+'</span><span class="of">'+(s.p?f2(s.p):"-")+'</span><span>'+(s.o||"-")+'</span><span>'+(s.q||"-")+'</span></div>'}
+return'<div class="dep">'+hd+rows+'</div>'}
+function ocNote(u,e,ks){var n=0;ks.forEach(function(K){if(olFresh(OL[okey(u,e,K,"CE")]))n++;if(olFresh(OL[okey(u,e,K,"PE")]))n++});return n?"Live prices (Upstox): "+n+"/"+ks.length*2+" contracts live"+(n<ks.length*2?", baaki model price":""):""}
 var OU={"NIFTY 50":{n:"NIFTY",step:50,lot:65,wk:true,vm:1},"NIFTY BANK":{n:"BANKNIFTY",step:100,lot:30,wk:false,vm:1.12},"SENSEX":{n:"SENSEX",step:100,lot:20,wk:true,vm:1,wd:4}};
 function stepFor(p){var L=[1,2.5,5,10,20,25,50,100,200],i=0;while(i<L.length-1&&L[i]<p*.006)i++;return L[i]}
 STOCKS.forEach(function(t){OU[t[0]]={n:t[0],step:stepFor(t[1]),lot:t[2],wk:false,vm:1.6}});
@@ -1589,7 +1607,7 @@ function ocFoot(u,e,sp,atm,c){var st=optPrice(u,e,atm,"CE")+optPrice(u,e,atm,"PE
 function ocPx(sp,d,pc){return'<b class="'+cls(d)+'">'+f2(sp)+'</b> '+f2(Math.abs(d))+' ('+Math.abs(pc).toFixed(2)+'%)'}
 function drawChain(reset){if(!oc.open)return;var u=oc.u,c=OU[u],sp=upx(u),cl=ucl(u),d=sp-cl,pc=d/cl*100,st=c.step,e=oc.e,CK=chainKs(u,e,sp),atm=CK.atm,el=document.getElementById("ocp"),sig=u+"|"+e+"|"+oc.asc+"|"+atm+"|"+(CK.real?1:0);
 if(!reset&&oc.sig==sig&&el.querySelector(".ocs")){el.querySelector(".ocq .px").innerHTML=ocPx(sp,d,pc);
-el.querySelectorAll(".orw").forEach(function(r){var K=+r.getAttribute("data-k"),v=ocVals(u,e,K,sp),lt=r.querySelectorAll(".lt");r.children[0].textContent=v.ivc;r.children[4].textContent=v.ivp;
+el.querySelectorAll(".orw").forEach(function(r){var K=+r.getAttribute("data-k"),v=ocVals(u,e,K,sp),lt=r.querySelectorAll(".lt");r.children[0].innerHTML=ocOI(u,e,K,sp,"CE");r.children[4].innerHTML=ocOI(u,e,K,sp,"PE");
 lt[0].className="lt"+(K<sp?" itm":"");lt[1].className="lt"+(K>sp?" itm":"");
 lt[0].querySelector("b").textContent=f2(v.cp);lt[1].querySelector("b").textContent=f2(v.pp);
 var a=lt[0].querySelector("i"),b=lt[1].querySelector("i");a.textContent=v.cc.toFixed(2)+"%";a.className=cls(v.cc);b.textContent=v.pc.toFixed(2)+"%";b.className=cls(v.pc)});
@@ -1597,12 +1615,12 @@ el.querySelector(".ocf").innerHTML=ocFoot(u,e,sp,atm,c);var zz=el.querySelector(
 oc.sig=sig;var old=el.querySelector(".ocs"),top=old?old.scrollTop:0,chs=el.querySelector(".occh"),cl2=chs?chs.scrollLeft:0;
 var rows="",i,ks=CK.ks.slice();if(!oc.asc)ks.reverse();
 ks.forEach(function(K){var v=ocVals(u,e,K,sp);
-rows+='<div class="orw'+(K==atm?' at':'')+'" data-k="'+K+'"><div>'+v.ivc+'</div><div class="lt'+(K<sp?' itm':'')+'" onclick="ocTap('+K+',\'CE\')"><b>'+f2(v.cp)+'</b><i class="'+cls(v.cc)+'">'+v.cc.toFixed(2)+'%</i></div><div class="sk"><span>'+K+'</span></div><div class="lt'+(K>sp?' itm':'')+'" onclick="ocTap('+K+',\'PE\')"><b>'+f2(v.pp)+'</b><i class="'+cls(v.pc)+'">'+v.pc.toFixed(2)+'%</i></div><div>'+v.ivp+'</div></div>'});
+rows+='<div class="orw'+(K==atm?' at':'')+'" data-k="'+K+'"><div class="ocoi">'+ocOI(u,e,K,sp,"CE")+'</div><div class="lt'+(K<sp?' itm':'')+'" onclick="ocTap('+K+',\'CE\')"><b>'+f2(v.cp)+'</b><i class="'+cls(v.cc)+'">'+v.cc.toFixed(2)+'%</i></div><div class="sk"><span>'+K+'</span></div><div class="lt'+(K>sp?' itm':'')+'" onclick="ocTap('+K+',\'PE\')"><b>'+f2(v.pp)+'</b><i class="'+cls(v.pc)+'">'+v.pc.toFixed(2)+'%</i></div><div class="ocoi">'+ocOI(u,e,K,sp,"PE")+'</div></div>'});
 var chips=oc.ex.map(function(x){var a=x.e.split("-");return'<button class="chip'+(x.e==e?" on":"")+'" onclick="ocSetE(\''+x.e+'\')">'+(+a[2])+' '+MN[+a[1]-1].charAt(0)+MN[+a[1]-1].slice(1).toLowerCase()+' ('+dlab(x.e)+')'+(x.w?'<i class="wb">W</i>':'')+'</button>'}).join("");
 var G=function(p){return'<svg viewBox="0 0 24 24">'+p+'</svg>'};
 el.innerHTML='<div class="ocw"><div class="och"><button onclick="closeChain()" aria-label="Back">'+G('<path d="M15 5l-7 7 7 7"/>')+'</button><div class="ocn"><button onclick="toast(\'OI data practice app mein nahi hai\')">OI</button><button class="on">Greeks</button></div><div class="ocr"><button onclick="nf()" aria-label="Basket">'+G('<path d="M3 4h2.5l2 11h10l2-8H7M10 20h.01M17 20h.01"/>')+'</button><button class="bl" onclick="nf()" aria-label="Analytics">'+G('<path d="M6 20V10M12 20V4M18 20v-7"/>')+'</button><button onclick="nf()" aria-label="More">'+G('<circle cx="12" cy="5" r="1.6" style="fill:currentColor"/><circle cx="12" cy="12" r="1.6" style="fill:currentColor"/><circle cx="12" cy="19" r="1.6" style="fill:currentColor"/>')+'</button></div></div>'
 +'<div class="card ocq" onclick="ocSwap()">'+SV.search+'<span class="un">'+u+'</span><span class="px">'+ocPx(sp,d,pc)+'</span></div>'
-+'<div class="ocb"><div class="occh">'+chips+'</div><div class="oth"><div>IV</div><div>Call LTP</div><div class="sk" onclick="oc.asc=!oc.asc;drawChain(true)">Strike <svg viewBox="0 0 24 24" style="transform:rotate('+(oc.asc?0:180)+'deg)"><path d="M6 15l6-6 6 6"/></svg></div><div>Put LTP</div><div>IV</div></div><div class="ocs">'+rows+'</div>'
++'<div class="ocb"><div class="occh">'+chips+'</div><div class="oth"><div>OI (in lakhs)</div><div>Call LTP</div><div class="sk" onclick="oc.asc=!oc.asc;drawChain(true)">Strike <svg viewBox="0 0 24 24" style="transform:rotate('+(oc.asc?0:180)+'deg)"><path d="M6 15l6-6 6 6"/></svg></div><div>Put LTP</div><div>OI (in lakhs)</div></div><div class="ocs">'+rows+'</div>'
 +'<div class="ocf">'+ocFoot(u,e,sp,atm,c)+'</div><div class="ocz">'+ocNote(u,e,CK.ks)+'</div></div></div>';
 var sc=el.querySelector(".ocs"),cc=el.querySelector(".occh");
 if(reset){var a=sc.querySelector(".at");if(a)sc.scrollTop=a.offsetTop-sc.clientHeight/2+30;var on=cc.querySelector(".chip.on");cc.scrollLeft=on?Math.max(0,on.offsetLeft-12):0}else{sc.scrollTop=top;cc.scrollLeft=cl2}}
