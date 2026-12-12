@@ -980,6 +980,9 @@ function closeSrch(){var o=document.getElementById("sov");if(o)o.style.display="
 var OPTQ={};
 function findU(t){for(var u in OU){if(!OU.hasOwnProperty(u))continue;var n=OU[u].n.toLowerCase(),f=u.toLowerCase().replace(/\s/g,"");if(t==n||t==f)return u}return null}
 function optSearch(q){var t=q.trim().toLowerCase().split(/\s+/),u=findU(t[0]),typ="",k=0,i,x,sp,res=[];
+if(t.length==1&&/^\d+(\.\d+)?$/.test(t[0])){k=+t[0];
+Object.keys(OU).forEach(function(iu){if(!/^(NIFTY|BANKNIFTY|SENSEX|NIFTY BANK|NIFTY 50)$/i.test(iu)&&!/NIFTY|SENSEX/i.test(iu))return;var s0=upx(iu);if(!(s0>0))return;expiries(iu).forEach(function(ex){chainKs(iu,ex.e,s0).ks.forEach(function(K){if(K!=k)return;["CE","PE"].forEach(function(T){res.push({u:iu,e:ex.e,w:ex.w,k:K,t:T})})})})});
+if(!res.length)return{u:null,list:[],n:0};return{u:null,list:res.slice(0,60),n:res.length}}
 if(!u||t.length<2)return null;
 for(i=1;i<t.length;i++){x=t[i];if(x=="ce"||x=="call")typ="CE";else if(x=="pe"||x=="put")typ="PE";else if(/^\d+(\.\d+)?$/.test(x))k=+x}
 if(!typ&&!k)return null;
@@ -987,11 +990,12 @@ sp=upx(u);if(!(sp>0))return{u:u,err:"Spot price abhi nahi mila, thodi der baad t
 expiries(u).forEach(function(ex){chainKs(u,ex.e,sp).ks.forEach(function(K){if(k&&K!=k)return;["CE","PE"].forEach(function(T){if(typ&&T!=typ)return;res.push({u:u,e:ex.e,w:ex.w,k:K,t:T})})})});
 return{u:u,list:res.slice(0,60),n:res.length}}
 function optLbl(c){var a=c.e.split("-"),m=OU[c.u];return m.n+" "+(c.w?z2(+a[2])+ordn(+a[2])+" (W) ":"")+MN[+a[1]-1]+" "+c.k+" "+c.t}
+function optSub(c){var a=c.e.split("-"),m=MN[+a[1]-1].toUpperCase();return c.w?(+a[2])+" "+m+" WEEKLY":m+" MONTHLY"}
 function optEnsure(s){if(isOpt(s))return true;var c=OPTQ[s];if(!c)return false;optReg(c.u,c.e,c.w,c.k,c.t);return true}
 function sRender(){var raw=document.getElementById("sin").value.trim(),r=document.getElementById("sres"),os=optSearch(raw);
 if(!os){sRenderAll();var q=raw.toLowerCase().replace(/\s+/g,"");if(q&&raw.indexOf(" ")<0){var us=Object.keys(OU).filter(function(u){var n=OU[u].n.toLowerCase(),f=u.toLowerCase().replace(/\s/g,"");return n.indexOf(q)>-1||f.indexOf(q)>-1});us.sort(function(a,b){var na=OU[a].n.toLowerCase(),nb=OU[b].n.toLowerCase();return(nb.indexOf(q)==0)-(na.indexOf(q)==0)});if(us.length){var ch=us.slice(0,8).map(function(u){return'<div class="w" onclick="sChain(\''+u+'\')"><div><div class="s">'+esc(u)+' option chain</div><div class="e">Saare strikes aur expiries dekho</div></div></div>'}).join("");r.innerHTML=ch+r.innerHTML}}return}
 if(os.err){r.innerHTML='<div class="sno">'+esc(os.err)+'</div>';return}
-r.innerHTML=os.list.length?os.list.map(function(c){var s=osym(c.u,c.e,c.w,c.k,c.t);OPTQ[s]=c;var a=S.wl.indexOf(s)>-1;return'<div class="w" onclick="sOpen(\''+s+'\')"><div><div class="s">'+esc(optLbl(c))+'</div><div class="e">'+(/^(SENSEX|BANKEX)/i.test(c.u)?"BFO":"NFO")+'</div></div><div class="acts" style="display:flex"><button class="pl'+(a?" on":"")+'" onclick="event.stopPropagation();sAdd(\''+s+'\')" aria-label="Add">'+(a?"\u2713":"+")+'</button></div></div>'}).join(""):'<div class="sno">No contracts mile</div>'}
+r.innerHTML=os.list.length?os.list.map(function(c){var s=osym(c.u,c.e,c.w,c.k,c.t);OPTQ[s]=c;var a=S.wl.indexOf(s)>-1;return'<div class="w" onclick="sOpen(\''+s+'\')"><div><div class="s">'+esc(optLbl(c))+'</div><div class="e">'+(/^(SENSEX|BANKEX)/i.test(c.u)?"BFO":"NFO")+" · "+optSub(c)+'</div></div><div class="acts" style="display:flex"><button class="pl'+(a?" on":"")+'" onclick="event.stopPropagation();sAdd(\''+s+'\')" aria-label="Add">'+(a?"\u2713":"+")+'</button></div></div>'}).join(""):'<div class="sno">No contracts mile</div>'}
 function sOpen(s){optEnsure(s);openQs(s)}
 function sChain(u){closeSrch();openChain(u)}
 function sRenderAll(){var v=(document.getElementById("sin").value.trim().toLowerCase().split(/\s+/)[0])||"",r=document.getElementById("sres");if(!v){r.innerHTML="";return}
