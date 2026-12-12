@@ -1558,7 +1558,7 @@ function optDepth(y,pr){var m=S.oc[y],d=m?DPD[okey(m.u,m.e,m.k,m.t)]:null,hd='<d
 if(!d||!d.bids)return'<div class="dep">'+hd+'<div class="dr"><span>-</span></div></div>';var rows="",i;
 for(i=0;i<5;i++){var b=d.bids[i]||{},s=d.asks[i]||{};rows+='<div class="dr"><span class="bd">'+(b.p?f2(b.p):"-")+'</span><span>'+(b.o||"-")+'</span><span>'+(b.q||"-")+'</span><span class="of">'+(s.p?f2(s.p):"-")+'</span><span>'+(s.o||"-")+'</span><span>'+(s.q||"-")+'</span></div>'}
 return'<div class="dep">'+hd+rows+'</div>'}
-function ocNote(u,e,ks){var n=0;ks.forEach(function(K){if(olFresh(OL[okey(u,e,K,"CE")]))n++;if(olFresh(OL[okey(u,e,K,"PE")]))n++});return n?"Live prices (Upstox): "+n+"/"+ks.length*2+" contracts live"+(n<ks.length*2?", baaki model price":""):""}
+function ocNote(u,e,ks){return ""}
 var OU={"NIFTY 50":{n:"NIFTY",step:50,lot:65,wk:true,vm:1},"NIFTY BANK":{n:"BANKNIFTY",step:100,lot:30,wk:false,vm:1.12},"SENSEX":{n:"SENSEX",step:100,lot:20,wk:true,vm:1,wd:4}};
 function stepFor(p){var L=[1,2.5,5,10,20,25,50,100,200],i=0;while(i<L.length-1&&L[i]<p*.006)i++;return L[i]}
 STOCKS.forEach(function(t){OU[t[0]]={n:t[0],step:stepFor(t[1]),lot:t[2],wk:false,vm:1.6}});
