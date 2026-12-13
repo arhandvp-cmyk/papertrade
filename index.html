@@ -476,6 +476,7 @@ sup{font-size:.6em;line-height:0}
 .fhl{display:flex;align-items:center;position:relative;padding:16px 16px 14px;font-size:21px;font-weight:600;color:var(--tx2)}.fhl>button{background:none;border:0;padding:0;margin-right:22px;display:flex}.fhl svg{width:24px;height:24px;fill:none;stroke:var(--tx2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mnu .li{height:52px;padding:0 20px}.mnu .li svg{width:24px;height:24px;stroke:#8d91a0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
 .wls{font-size:17px;color:var(--mut);font-weight:400;margin-left:18px}.wlt{display:flex;gap:26px;padding:14px 16px 12px;border-bottom:1px solid var(--ln)}.wlt button{background:none;border:0;padding:0;font-weight:600;font-size:17px;font-family:inherit;color:var(--mut)}.wlt button.on{color:var(--ac)}.bdg{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#9bbcf3;color:#fff;font-size:12px;line-height:20px;text-align:center;vertical-align:middle}.bdg.g{background:#9aa0ab}.wlr{display:flex;align-items:center;height:56px;padding:0 16px;border-bottom:1px solid var(--ln);gap:14px}.wlr .dg{width:22px;height:22px;fill:var(--mut)}.wlr .wln{flex:1;font-size:17px;color:var(--tx2)}.wib{background:none;border:0;padding:6px}.wib svg{width:22px;height:22px;fill:none;stroke:var(--tx2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.wlnew{position:fixed;left:0;right:0;bottom:64px;text-align:center;padding:14px;border-top:1px solid var(--ln);background:var(--bg)}.wlnew button{background:none;border:0;color:var(--ac);font-size:17px;font-weight:600}
+.ipot{display:flex;gap:26px;padding:14px 16px 12px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--ln)}.ipot::-webkit-scrollbar{display:none}.ipot button{background:none;border:0;padding:0;font-weight:600;font-size:17px;font-family:inherit;color:var(--mut)}.ipot button.on{color:var(--ac)}.ipsub{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--ln)}.seg{display:flex;gap:4px}.seg button{background:none;border:0;padding:8px 12px;border-radius:8px;font-size:16px;color:var(--tx2);font-family:inherit}.seg button.on{background:#eef0f3;color:var(--ac)}.ipr{padding:14px 16px;border-bottom:1px solid var(--ln)}.ipr .n{font-size:14px;color:var(--mut)}.ipr .s{display:flex;justify-content:space-between;align-items:center;margin-top:6px}.ipr .sy{font-size:18px;color:var(--tx2)}.ipr .sm{color:#3b82f6;font-size:13px;margin-left:8px}.apl{background:#3b82f6;color:#fff;border:0;border-radius:4px;padding:7px 18px;font-size:15px;font-family:inherit}.upb{background:#ece7fb;color:#6d4bd8;border-radius:4px;padding:6px 10px;font-size:13px;font-weight:600}.ipr .f{display:flex;justify-content:space-between;margin-top:8px;font-size:15px;color:var(--tx2)}
 .ocz{font-size:11.5px;color:var(--mut);text-align:center;padding:2px 10px calc(10px + env(safe-area-inset-bottom,0px))}
 .ps{padding:14px 16px 16px}.ps .qa{font-size:15px;color:var(--mut)}.ps .qa b{font-weight:400;color:var(--tx2)}.ps .qa b.bl{color:var(--ac)}
 .tag2{background:#ece9f7;color:#6b50b8;font-size:14.5px;padding:7px 12px;border-radius:2px;letter-spacing:.3px}
@@ -739,7 +740,7 @@ var np={};for(var k in S.pos){var p=S.pos[k];if(p.sym=="TATAMOTORS"){p.sym="TMPV
 if(S.notes&&S.notes.TATAMOTORS){S.notes.TMPV=S.notes.TATAMOTORS;delete S.notes.TATAMOTORS}})();
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-var tab="watch",wtab="wl",ptab="pos",otab="open",itab="ipo",isub="ongoing",q="",sel=null,ord=null,ixo=false,showSum=true;
+var tab="watch",wtab="wl",ptab="pos",otab="open",itab="ipo",isub="all",q="",sel=null,ord=null,ixo=false,showSum=true;
 var f2=function(n){return n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})};
 function UIDN(){var u=UID();return u.length>7?u.slice(0,6)+"\u2026":u}
 function UID(){return S.priv?"\u00B7\u00B7\u00B7\u00B7":(S.uid||"PT1001")}
@@ -983,6 +984,24 @@ if(m=="all"){var all=sec("Live",live,5)+sec("Awaiting listing",aw,1)+sec("Upcomi
 var L=m=="ongoing"?live:m=="upcoming"?up:aw;
 return L.length?L.map(ipoRow).join(""):none(m=="ongoing"?"Abhi koi IPO open nahi hai":m=="upcoming"?"Koi upcoming IPO nahi":"Koi closed IPO nahi")}
 function WLM_HTML(){var ic=function(p){return'<svg viewBox="0 0 24 24"><path d="'+p+'"/></svg>'};var pen=ic("M4 20h4L19 9l-4-4L4 16zM14 6l4 4"),bin=ic("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),dg='<svg viewBox="0 0 24 24" class="dg"><circle cx="9" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>';var rows=["watchlist","Nifty 50","NSE F&amp;O Stocks"].map(function(n){return'<div class="wlr">'+dg+'<span class="wln">'+n+'</span><button class="wib" onclick="toast(\'Practice mode mein edit nahi hota\')" aria-label="Edit">'+pen+'</button><button class="wib" onclick="toast(\'Practice mode mein delete nahi hota\')" aria-label="Delete">'+bin+'</button></div>'}).join("");return'<div class="wlt"><button class="on">My watchlists <span class="bdg">3</span></button><button onclick="toast(\'Discover practice app mein nahi hai\')">Discover <span class="bdg g">35</span></button></div>'+rows+'<div class="wlnew"><button onclick="toast(\'Practice mode mein ek hi watchlist hai\')">+ New watchlist</button></div>'}
+function ipoPrice(p){var m=/([\d.,]+)\s*to\s*([\d.,]+)/i.exec(p||"");if(!m)return"-";return"₹"+Math.round(+m[1].replace(/,/g,""))+" - ₹"+Math.round(+m[2].replace(/,/g,""))}
+function ipoBList(mode){if(!IPOD){ipoLoad();return null}
+var t=new Date();t.setHours(0,0,0,0);
+var all=IPOD.items.filter(function(x){var o=ipoDate(x.o),c=ipoDate(x.cl);return o&&c}).sort(function(p,q){return ipoDate(p.o)-ipoDate(q.o)});
+if(mode=="ongoing")return all.filter(function(x){return ipoDate(x.o)<=t&&ipoDate(x.cl)>=t});
+if(mode=="applied")return all.filter(function(x){return ipoDate(x.cl)<t});
+return all.filter(function(x){return ipoDate(x.cl)>=t})}
+function ipoBRow(x,live){var sme=/SME/i.test(x.cat||""),t=new Date();t.setHours(0,0,0,0);var o=ipoDate(x.o);
+var right=live?'<button class="apl" onclick="toast(\'Practice mode mein apply nahi hota\')">Apply</button>':(o>t?'<span class="upb">UPCOMING</span>':"");
+return'<div class="ipr"><div class="n">'+esc(ipoName(x.c))+'</div><div class="s"><div><span class="sy">'+esc(ipoSym(ipoName(x.c))||ipoShort(x.c))+'</span>'+(sme?'<span class="sm">SME</span>':'')+'</div>'+right+'</div><div class="f"><span>'+ipoPrice(x.p)+'</span><span>'+ipoRange(ipoDate(x.o),ipoDate(x.cl))+'</span></div></div>'}
+function IPOB_HTML(){symLoad();
+var live=ipoBList("ongoing"),cnt=live?ipoBList("all").length:0;
+var tabs='<div class="ipot"><button class="'+(itab=="ipo"?"on":"")+'" onclick="itab=\'ipo\';renderList()">IPO <span class="bdg">'+cnt+'</span></button><button class="'+(itab=="govt"?"on":"")+'" onclick="itab=\'govt\';renderList()">Govt. securities</button><button class="'+(itab=="auc"?"on":"")+'" onclick="itab=\'auc\';renderList()">Auctions</button><button class="'+(itab=="corp"?"on":"")+'" onclick="itab=\'corp\';renderList()">Corporate actions</button></div>';
+if(itab!="ipo")return tabs+'<div style="padding:16px;color:var(--mut);font-size:14px">No results</div>';
+var sb='<div class="ipsub"><div style="display:flex;gap:18px;align-items:center"><svg viewBox="0 0 24 24" width="22" height="22" style="fill:none;stroke:var(--ac);stroke-width:2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><svg viewBox="0 0 24 24" width="22" height="22" style="fill:none;stroke:var(--ac);stroke-width:2"><path d="M5 4v16M12 4v16M19 4v16M3 9h4M10 14h4M17 7h4"/></svg></div><div class="seg">'+[["all","All"],["ongoing","Ongoing"],["applied","Applied"]].map(function(a){return'<button class="'+(isub==a[0]?"on":"")+'" onclick="isub=\''+a[0]+'\';renderList()">'+a[1]+'</button>'}).join("")+'</div></div>';
+var L=ipoBList(isub);if(L===null)return tabs+sb+'<div style="padding:16px;color:var(--mut);font-size:14px">Data load ho raha hai</div>';
+var body=L.length?L.map(function(x){return ipoBRow(x,isub=="ongoing"||(isub=="all"&&ipoDate(x.o)<=new Date(new Date().setHours(0,0,0,0))))}).join(""):'<div style="padding:16px;color:var(--mut);font-size:14px">No results</div>';
+return tabs+sb+body}
 function renderList(){
 var h="",dayH="";
 if(tab=="watch"){
@@ -1010,10 +1029,7 @@ var tcard=(false)?(isH?'<div class="sumc"><div><span>Invested</span><b>'+M(f2(in
 h=(!isH&&tcard)?tcard+tl:tl+tcard;
 h+=ks.length?ks.map(isH?hrow:function(k){var p=S.pos[k],l=S.px[p.sym],d=(l-p.avg)*p.qty+(p.r||0),z=p.qty==0;
 return'<div class="it ps'+(z?' z':'')+'" data-pk="'+esc(k)+'"'+(z?'':' onclick="exitPos(\''+k+'\')"')+'><div class="r1"><span class="qa">Qty. <b class="'+(z?'':'bl')+'">'+p.qty+'</b> &nbsp;Avg. <b>'+f2(p.avg)+'</b></span><span class="tag2">'+p.prod+'</span></div><div class="r1 nm3"><span class="n">'+dnameH(p.sym)+'</span><span class="'+cls(d)+'">'+M((d>0?"+":"")+f2(d))+'</span></div><div class="r2"><span>'+exch(p.sym)+'</span><span>LTP <b>'+f2(l)+'</b></span></div></div>'}).join(""):emptyV("case",isH?"No holdings":"No positions",isH?"Buy equities from your watchlist":"Place an order from your watchlist")}
-if(tab=="ipo"){
-if(itab!="ipo")h='<div style="padding:16px;color:var(--mut);font-size:14px">No results</div>';
-else{h='<div class="sub"><div class="l">'+ico("search")+ico("sl")+'</div><div class="r">'+[["ongoing","Live"],["upcoming","Upcoming"],["applied","Closed"]].map(function(a){return'<button class="'+(isub==a[0]?"on":"")+'" onclick="isub=\''+a[0]+'\';renderList()">'+a[1]+'</button>'}).join("")+'</div></div><div style="border-top:1px solid var(--ln)"></div>';
-h+=ipoRows()}}
+if(tab=="ipo")h=IPOB_HTML();
 if(tab=="acc"){h=homeHTML()}
 if(tab=="wlm")h=WLM_HTML();
 if(tab=="menu"){var row=function(t,svg,fn,cls){return'<div class="li" onclick="'+fn+'"><span'+(cls?' class="'+cls+'"':'')+'>'+t+'</span><svg viewBox="0 0 24 24">'+svg+'</svg></div>'};
