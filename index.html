@@ -924,7 +924,7 @@ return'<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="flex:n
 function movers(m){var L=STOCKS.map(function(s){return s[0]}).filter(function(y){return S.px[y]>0&&S.cl[y]>0}).map(function(y){var p=S.px[y],c=S.cl[y];return{y:y,p:p,d:p-c,pc:(p-c)/c*100}});
 if(m=="h")L=L.filter(function(r){var h=HI52[ysym(r.y)];return h&&r.p>=h.h52*0.99}).map(function(r){r.hi=HI52[ysym(r.y)].h52;return r});
 if(m=="g")L.sort(function(a,b){return b.pc-a.pc});else if(m=="l")L.sort(function(a,b){return a.pc-b.pc});else if(m=="v")L.sort(function(a,b){return Math.abs(b.pc)-Math.abs(a.pc)});else L.sort(function(a,b){return b.pc-a.pc});
-L=L.slice(0,5);if(!L.length)return emptyV("case",m=="h"?"Abhi koi stock 52W high par nahi":"No data abhi","");
+L=L.slice(0,5);if(!L.length)return '<div style="padding:16px;color:var(--mut);font-size:14px">'+(m=="h"?"Abhi koi stock 52W high par nahi":"No data abhi")+'</div>';
 return L.map(function(r){var up=r.d>=0;return'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--ln)"><div style="flex:1;min-width:0"><div style="font-size:15px;color:var(--tx2)">'+r.y+'</div><div style="font-size:12px;color:var(--mut);margin-top:4px">'+(r.hi?"52W high "+f2(r.hi):"NSE")+'</div></div>'+spark(r.y,up)+'<div style="text-align:right;min-width:78px"><div class="'+cls(r.d)+'" style="font-size:15px">'+f2(r.p)+'</div><div class="'+cls(r.d)+'" style="font-size:12px;margin-top:4px">'+(r.pc>0?"+":"")+r.pc.toFixed(2)+'%</div></div></div>'}).join("")}
 function ovHTML(st){var pct=st.inv?(st.pl/st.inv*100).toFixed(2):"0.00";
 return'<div><div class="l">Invested</div><div class="v">'+M(f2(st.inv))+'</div></div><div class="c"><div class="l">Current</div><div class="v">'+M(f2(st.cur))+'</div></div><div class="r"><div class="l">Holdings P&amp;L</div><div class="v"><span class="'+cls(st.pl)+'">'+M(f2(st.pl))+'</span><span class="pp">'+pct+'%</span></div></div>'}
@@ -943,8 +943,16 @@ var ipo=ipoRows("all");
 var ic='<div style="margin:0 16px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;overflow:hidden">'+(htab=="ipo"?ipo:'<div style="padding:16px;color:var(--mut);font-size:14px">Practice app mein abhi available nahi</div>')+'</div>';
 return fp+'<div style="padding:4px 0 0">'+tabs([["g","Top Gainers"],["l","Top Losers"],["v","High volatility Stocks"],["h","52W High Breakout"]],mtab,"setMt","")+'</div>'+mv+'<div style="height:16px"></div>'+tabs([["ipo","IPOs"],["eco","Economic calendar"],["ern","Earnings calendar"]],htab,"setHt","")+'<div style="height:12px"></div>'+ic+'<div style="height:16px"></div>'}
 var IPOD=null,ipoBusy=false;
-function ipoLoad(){if(ipoBusy||(IPOD&&Date.now()-IPOD.at<600000))return;ipoBusy=true;
-fetch(S.live.url+"?s=ipo&ipo=1&_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){IPOD=j.ok?{items:j.items,at:Date.now()}:{items:[],at:Date.now(),err:j.msg||"IPO data nahi mila"};renderList()}).catch(function(){}).then(function(){ipoBusy=false})}
+var ipoTry=0;
+function ipoLoad(){
+if(!IPOD){try{var c=JSON.parse(localStorage.getItem("ipo_cache")||"null");if(c&&c.items)IPOD=c}catch(e){}}
+if(ipoBusy||(IPOD&&Date.now()-IPOD.at<600000))return;ipoBusy=true;
+var ac=new AbortController(),to=setTimeout(function(){ac.abort()},20000);
+fetch(S.live.url+"?s=ipo&ipo=1&_="+Date.now(),{cache:"no-store",signal:ac.signal}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){clearTimeout(to);ipoTry=0;
+if(j.ok){IPOD={items:j.items,at:Date.now()};try{localStorage.setItem("ipo_cache",JSON.stringify(IPOD))}catch(e){}}
+else if(!IPOD){IPOD={items:[],at:Date.now(),err:j.msg||"IPO data nahi mila"}}
+ipoBusy=false;renderList()}).catch(function(){clearTimeout(to);ipoTry++;ipoBusy=false;
+if(ipoTry<=6)setTimeout(function(){ipoLoad()},3000+ipoTry*2000)})}
 function ipoDate(s){var m=/(\d{1,2})-([A-Za-z]{3})-(\d{4})/.exec(s||"");if(!m)return null;var M3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],i=M3.indexOf(m[2].charAt(0).toUpperCase()+m[2].slice(1).toLowerCase());return i<0?null:new Date(+m[3],i,+m[1])}
 function ipoTc(i){return MN[i].charAt(0)+MN[i].slice(1).toLowerCase()}
 function ipoRange(o,c){var s=o.getDate()+ordn(o.getDate()),e=c.getDate()+ordn(c.getDate());return o.getMonth()==c.getMonth()?s+" - "+e+" "+ipoTc(c.getMonth()):s+" "+ipoTc(o.getMonth())+" - "+e+" "+ipoTc(c.getMonth())}
@@ -957,7 +965,7 @@ function ipoSym(n){if(!SYMM)return null;var k=String(n||"").toUpperCase().replac
 function ipoRow(x){var o=ipoDate(x.o),c=ipoDate(x.cl),l=ipoL(x),sme=/SME/i.test(x.cat||"");
 var lst=l?"Listing "+l.getDate()+ordn(l.getDate())+" "+ipoTc(l.getMonth()):"Listing TBA";
 return'<div style="display:flex;justify-content:space-between;gap:12px;padding:16px;border-bottom:1px solid var(--ln)"><div style="flex:1;min-width:0"><div style="font-size:14px;color:var(--mut)">'+esc(ipoName(x.c))+'</div><div style="font-size:15px;color:var(--tx2);margin-top:6px">'+esc(ipoSym(ipoName(x.c))||ipoShort(x.c))+(sme?' <span style="color:#3b82f6;font-size:13px">SME</span>':'')+'</div></div><div style="text-align:right;font-size:14px;color:var(--tx2);white-space:nowrap"><div style="color:var(--mut)">'+lst+'</div><div style="margin-top:4px">'+ipoRange(o,c)+'</div></div></div>'}
-function ipoRows(m){m=m||isub;symLoad();if(!IPOD){ipoLoad();return ""}
+function ipoRows(m){m=m||isub;symLoad();if(!IPOD){ipoLoad();if(!IPOD)return ""}
 if(IPOD.err&&!IPOD.items.length)return "";
 var t=new Date();t.setHours(0,0,0,0);
 var by=function(f){return IPOD.items.filter(function(x){var o=ipoDate(x.o),c=ipoDate(x.cl),l=ipoL(x);if(!o||!c)return false;return f(o,c,l)}).sort(function(p,q){return ipoDate(p.o)-ipoDate(q.o)})};
@@ -997,7 +1005,7 @@ h=(!isH&&tcard)?tcard+tl:tl+tcard;
 h+=ks.length?ks.map(isH?hrow:function(k){var p=S.pos[k],l=S.px[p.sym],d=(l-p.avg)*p.qty+(p.r||0),z=p.qty==0;
 return'<div class="it ps'+(z?' z':'')+'" data-pk="'+esc(k)+'"'+(z?'':' onclick="exitPos(\''+k+'\')"')+'><div class="r1"><span class="qa">Qty. <b class="'+(z?'':'bl')+'">'+p.qty+'</b> &nbsp;Avg. <b>'+f2(p.avg)+'</b></span><span class="tag2">'+p.prod+'</span></div><div class="r1 nm3"><span class="n">'+dnameH(p.sym)+'</span><span class="'+cls(d)+'">'+M((d>0?"+":"")+f2(d))+'</span></div><div class="r2"><span>'+exch(p.sym)+'</span><span>LTP <b>'+f2(l)+'</b></span></div></div>'}).join(""):emptyV("case",isH?"No holdings":"No positions",isH?"Buy equities from your watchlist":"Place an order from your watchlist")}
 if(tab=="ipo"){
-if(itab!="ipo")h=emptyV("doc","Nothing here","Ye section practice app mein nahi hai");
+if(itab!="ipo")h='<div style="padding:16px;color:var(--mut);font-size:14px">Practice app mein abhi available nahi</div>';
 else{h='<div class="sub"><div class="l">'+ico("search")+ico("sl")+'</div><div class="r">'+[["ongoing","Live"],["upcoming","Upcoming"],["applied","Closed"]].map(function(a){return'<button class="'+(isub==a[0]?"on":"")+'" onclick="isub=\''+a[0]+'\';renderList()">'+a[1]+'</button>'}).join("")+'</div></div><div style="border-top:1px solid var(--ln)"></div>';
 h+=ipoRows()}}
 if(tab=="acc"){h=homeHTML()}
