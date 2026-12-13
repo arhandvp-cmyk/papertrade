@@ -905,7 +905,7 @@ function hiTick(){if(!liveOn()||!isOpen())return;var ys=STOCKS.map(function(s){r
 fetch(S.live.url+"?s="+encodeURIComponent(b.join(","))+"&f=1&hi=1&_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){b.forEach(function(y){if(j[y]&&j[y].h52>0)HI52[y]=j[y]})}).catch(function(){})}
 setInterval(hiTick,8000);
 var SPK={},DAY={},spkPtr=0;
-function spkTick(){if(!liveOn()||!isOpen())return;var all=STOCKS.map(function(s){return s[0]});if(!all.length)return;var b=[];for(var i=0;i<20;i++)b.push(all[(spkPtr+i)%all.length]);spkPtr=(spkPtr+20)%all.length;
+function spkTick(){if(!liveOn())return;var all=STOCKS.map(function(s){return s[0]});if(!all.length)return;var b=[];for(var i=0;i<20;i++)b.push(all[(spkPtr+i)%all.length]);spkPtr=(spkPtr+20)%all.length;
 var ys=b.map(function(y){return ysym(y)});
 fetch(S.live.url+"?s="+encodeURIComponent(ys.join(","))+"&f=1&spk=1&_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){b.forEach(function(y,k){var d=j[ys[k]];if(d&&d.spk){SPK[y]=d.spk.c||[];DAY[y]=d.spk.day||null}})}).catch(function(){})}
 setInterval(spkTick,20000);
@@ -941,18 +941,28 @@ function ovFill(){var e=document.getElementById("ovc");if(e)e.innerHTML=ovHTML(p
 function homeHTML(){var st=pstat();ovFill();
 var fp='<div class="ovf"><div class="ovb"><div class="ovh">'+ICON_CARD+'Funds</div><div class="ovn">&#8377; '+M(f2(S.cash))+'</div>'+ICON_CHEV+'</div><div class="ovb"><div class="ovh">'+ICON_BAG+'Positions</div><div class="ovn"><span class="m">P&amp;L</span><span class="'+cls(st.ppl)+'">'+M(f2(st.ppl))+'</span></div>'+ICON_CHEV+'</div></div>';
 var mv='<div style="margin:0 16px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;overflow:hidden">'+movers(mtab)+'<div style="display:flex;justify-content:space-between;padding:14px 16px;font-size:12px;color:var(--mut)"><span>Today\'s % change</span><span>NSE</span></div></div>';
-var ipo=ipoRows("ongoing");
+var ipo=ipoRows("all");
 var ic='<div style="margin:0 16px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;overflow:hidden">'+(htab=="ipo"?ipo+'<div style="text-align:right;padding:14px 16px"><button onclick="setTab(\'ipo\')" style="background:none;border:0;color:var(--ac);font-size:15px">View all</button></div>':'<div style="padding:16px;color:var(--mut);font-size:14px">Practice app mein abhi available nahi</div>')+'</div>';
 return fp+'<div style="padding:4px 0 0">'+tabs([["g","Top Gainers"],["l","Top Losers"],["v","High volatility Stocks"],["h","52W High Breakout"]],mtab,"setMt","")+'</div>'+mv+'<div style="height:16px"></div>'+tabs([["ipo","IPOs"],["eco","Economic calendar"],["ern","Earnings calendar"]],htab,"setHt","")+'<div style="height:12px"></div>'+ic+'<div style="height:16px"></div>'}
 var IPOD=null,ipoBusy=false;
 function ipoLoad(){if(ipoBusy||(IPOD&&Date.now()-IPOD.at<600000))return;ipoBusy=true;
 fetch(S.live.url+"?s=ipo&ipo=1&_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){IPOD=j.ok?{items:j.items,at:Date.now()}:{items:[],at:Date.now(),err:j.msg||"IPO data nahi mila"};renderList()}).catch(function(){}).then(function(){ipoBusy=false})}
 function ipoDate(s){var m=/(\d{1,2})-([A-Za-z]{3})-(\d{4})/.exec(s||"");if(!m)return null;var M3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],i=M3.indexOf(m[2].charAt(0).toUpperCase()+m[2].slice(1).toLowerCase());return i<0?null:new Date(+m[3],i,+m[1])}
+function ipoTc(i){return MN[i].charAt(0)+MN[i].slice(1).toLowerCase()}
+function ipoRange(o,c){var s=o.getDate()+ordn(o.getDate()),e=c.getDate()+ordn(c.getDate());return o.getMonth()==c.getMonth()?s+" - "+e+" "+ipoTc(c.getMonth()):s+" "+ipoTc(o.getMonth())+" - "+e+" "+ipoTc(c.getMonth())}
+function ipoRow(x){var o=ipoDate(x.o),c=ipoDate(x.cl),l=ipoDate(x.l),sme=/SME/i.test(x.cat||"");
+var lst=l?"Listing "+l.getDate()+ordn(l.getDate())+" "+ipoTc(l.getMonth()):"Listing TBA";
+return'<div style="display:flex;justify-content:space-between;gap:12px;padding:16px;border-bottom:1px solid var(--ln)"><div style="flex:1;min-width:0"><div style="font-size:14px;color:var(--mut)">'+esc(x.c.replace(/\s*IPO\s*$/i,""))+'</div><div style="font-size:15px;color:var(--tx2);margin-top:6px">'+(sme?"SME":esc(x.cat||""))+'</div></div><div style="text-align:right;font-size:14px;color:var(--tx2);white-space:nowrap"><div style="color:var(--mut)">'+lst+'</div><div style="margin-top:4px">'+ipoRange(o,c)+'</div></div></div>'}
 function ipoRows(m){m=m||isub;if(!IPOD){ipoLoad();return ""}
 if(IPOD.err&&!IPOD.items.length)return "";
-var t=new Date();t.setHours(0,0,0,0);var L=IPOD.items.filter(function(x){var o=ipoDate(x.o),c=ipoDate(x.cl);if(!o||!c)return false;if(m=="ongoing")return o<=t&&c>=t;if(m=="upcoming")return o>t;return c<t}).sort(function(a,b){return ipoDate(a.o)-ipoDate(b.o)});
-if(!L.length)return'<div style="padding:16px;color:var(--mut);font-size:14px">'+(m=="ongoing"?"Abhi koi IPO open nahi hai":m=="upcoming"?"Koi upcoming IPO nahi":"Koi closed IPO nahi")+'</div>';
-return L.map(function(x){return'<div style="padding:14px 16px;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;gap:12px"><div style="flex:1;min-width:0"><div style="font-size:15px;color:var(--tx2)">'+esc(x.c)+'</div><div style="font-size:12px;color:var(--mut);margin-top:4px">'+esc(x.cat||"")+'</div></div><div style="text-align:right;font-size:12px;color:var(--mut)"><div>Opens '+esc(x.o||"-")+'</div><div>Closes '+esc(x.cl||"-")+'</div><div style="color:var(--tx2);margin-top:4px">'+esc(x.p||"-")+'</div></div></div>'}).join("")}
+var t=new Date();t.setHours(0,0,0,0);
+var by=function(f){return IPOD.items.filter(function(x){var o=ipoDate(x.o),c=ipoDate(x.cl),l=ipoDate(x.l);if(!o||!c)return false;return f(o,c,l)}).sort(function(p,q){return ipoDate(p.o)-ipoDate(q.o)})};
+var live=by(function(o,c){return o<=t&&c>=t}),up=by(function(o){return o>t}),aw=by(function(o,c,l){return c<t&&(!l||l>=t)});
+var sec=function(title,L){return L.length?'<div style="padding:20px 16px 8px;font-size:17px;font-weight:600;color:var(--tx2)">'+title+' ('+L.length+')</div>'+L.map(ipoRow).join(""):""};
+var none=function(s){return'<div style="padding:16px;color:var(--mut);font-size:14px">'+s+'</div>'};
+if(m=="all"){var all=sec("Live",live)+sec("Awaiting listing",aw)+sec("Upcoming",up);return all||none("Abhi koi IPO nahi hai")}
+var L=m=="ongoing"?live:m=="upcoming"?up:aw;
+return L.length?L.map(ipoRow).join(""):none(m=="ongoing"?"Abhi koi IPO open nahi hai":m=="upcoming"?"Koi upcoming IPO nahi":"Koi closed IPO nahi")}
 function renderList(){
 var h="",dayH="";
 if(tab=="watch"){
