@@ -464,7 +464,7 @@ sup{font-size:.6em;line-height:0}
 .w .pl.on{background:#2ecc40;border-color:#2ecc40;color:#fff}
 .w .pl{width:28px;height:28px;border-radius:4px;border:1.5px solid #3b82f6;background:#fff;color:#3b82f6;font-size:20px;font-weight:300;line-height:1;padding:0}
 .w .pl.on{background:#4caf50;border-color:#4caf50;color:#fff;font-weight:400}
-#hdr{position:relative}.hav{position:absolute;right:14px;top:9px;transform:none;background:none;border:0;padding:0;cursor:pointer}
+#hdr{position:relative}.hav{position:absolute;right:14px;top:9px;transform:none;background:var(--hd);border:0;padding:0;cursor:pointer}
 .avg{width:45px;height:45px;border-radius:50%;background:var(--bg);border:2px solid var(--ln);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}.avg svg{width:25px;height:25px;fill:none;stroke:var(--mut);stroke-width:1.6}
 .pr{display:flex;align-items:center;gap:14px;padding:16px 16px 18px}
 .pr .pav .avg{width:56px;height:56px}.pr .pav .avg svg{width:30px;height:30px}
@@ -811,7 +811,7 @@ function ixCell(n){var d=S.ix[n].p-S.ix[n].c,pc=d/S.ix[n].c*100;
 return'<div class="c"><div>'+n+'</div><div class="v"><b class="'+cls(d)+'">'+f2(S.ix[n].p)+'</b><span>'+(d>0?"+":"")+f2(d)+' ('+(pc>0?"+":"")+pc.toFixed(2)+'%)</span></div></div>'}
 function pins(){var p=S.pin;if(!p||p.length!=2||IXN.indexOf(p[0])<0||IXN.indexOf(p[1])<0)p=["NIFTY 50","NIFTY BANK"];return p}
 function qsPin(i){var p=pins().slice(),y=qsym;if(!y)return;if(p[1-i]==y)p[1-i]=p[i];p[i]=y;S.pin=p;save();renderIx();drawQs()}
-function renderIx(){var e=document.getElementById("ixs");if(!e)return;if(!stG("sp")){var tc=document.querySelector("#hdr .ttl .chev");if(tc)tc.classList.toggle("o",!!ixo);if(!ixo){e.style.display="none";e.innerHTML="";return}e.style.display="";var p2=pins();e.innerHTML=ixCell(p2[0])+ixCell(p2[1])+IXN.filter(function(n){return p2.indexOf(n)<0}).map(ixCell).join("");return}e.style.display="";var pp=pins();e.innerHTML=ixCell(pp[0])+ixCell(pp[1])+(ixo?IXN.filter(function(n){return pp.indexOf(n)<0}).map(ixCell).join(""):"")+'<button class="chev '+(ixo?"o":"")+'" onclick="ixo=!ixo;renderIx()" aria-label="Show more indices"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 9l7 7 7-7"/></svg></button>'}
+function renderIx(){var e=document.getElementById("ixs");if(!e)return;if(!stG("sp")){var tc=document.querySelector("#hdr .ttl .chev");if(tc)tc.classList.toggle("o",!!ixo);if(!ixo){e.style.display="none";e.innerHTML="";return}e.style.display="";e.innerHTML=ixCell("NIFTY 50")+ixCell("NIFTY BANK");return}e.style.display="";var pp=["NIFTY 50","NIFTY BANK"];e.innerHTML=ixCell(pp[0])+ixCell(pp[1]);return}
 function tabs(arr,cur,fn,mode){return'<div class="tb '+mode+'">'+arr.map(function(a){return'<button class="'+(cur==a[0]?"on":"")+'" onclick="'+fn+'(\''+a[0]+'\')">'+a[1]+'</button>'}).join("")+'</div>'}
 function ico(k,fn){return'<button onclick="'+(fn||"nf()")+'" aria-label="'+k+'">'+SV[k]+'</button>'}
 function pstat(){var o={hk:[],pk:[],ppl:0,inv:0,cur:0,pl:0,dpl:0,dbase:0};Object.keys(S.pos).forEach(function(k){var p=S.pos[k];if(p.prod=="CNC"){if(p.qty==0)return;var l=S.px[p.sym],c=S.cl[p.sym];o.hk.push(k);o.inv+=Math.abs(p.qty)*p.avg;o.cur+=Math.abs(p.qty)*l;o.pl+=(l-p.avg)*p.qty+(p.r||0);o.dpl+=p.qty*(l-c);o.dbase+=Math.abs(p.qty)*c}else{o.pk.push(k);o.ppl+=(S.px[p.sym]-p.avg)*p.qty+(p.r||0)}});return o}
