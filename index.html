@@ -948,13 +948,19 @@ fetch(S.live.url+"?s=ipo&ipo=1&_="+Date.now(),{cache:"no-store"}).then(function(
 function ipoDate(s){var m=/(\d{1,2})-([A-Za-z]{3})-(\d{4})/.exec(s||"");if(!m)return null;var M3=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],i=M3.indexOf(m[2].charAt(0).toUpperCase()+m[2].slice(1).toLowerCase());return i<0?null:new Date(+m[3],i,+m[1])}
 function ipoTc(i){return MN[i].charAt(0)+MN[i].slice(1).toLowerCase()}
 function ipoRange(o,c){var s=o.getDate()+ordn(o.getDate()),e=c.getDate()+ordn(c.getDate());return o.getMonth()==c.getMonth()?s+" - "+e+" "+ipoTc(c.getMonth()):s+" "+ipoTc(o.getMonth())+" - "+e+" "+ipoTc(c.getMonth())}
-function ipoRow(x){var o=ipoDate(x.o),c=ipoDate(x.cl),l=ipoDate(x.l),sme=/SME/i.test(x.cat||"");
+function ipoName(n){return String(n||"").replace(/\s*IPO[A-Z]?\s*$/i,"")}
+function ipoShort(n){var m=/\(([^)]+)\)/.exec(n||"");if(m)return m[1].toUpperCase();return String(n||"").split(/\s+/)[0].toUpperCase().replace(/[^A-Z0-9&]/g,"")}
+function ipoL(x){var l=ipoDate(x.l);if(l)return l;var c=ipoDate(x.cl);if(!c)return null;var d=new Date(c),n=0;while(n<3){d.setDate(d.getDate()+1);var w=d.getDay();if(w!=0&&w!=6)n++}return d}
+var SYMM=null,symBusy=false;
+function symLoad(){if(symBusy||SYMM)return;symBusy=true;fetch(S.live.url+"?s=ipo&sym=1&_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){if(j.ok){SYMM=j.map;renderList()}}).catch(function(){}).then(function(){symBusy=false})}
+function ipoSym(n){if(!SYMM)return null;var k=String(n||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(!k)return null;if(SYMM[k])return SYMM[k];if(k.length<6)return null;for(var key in SYMM){if(key.indexOf(k)===0)return SYMM[key]}return null}
+function ipoRow(x){var o=ipoDate(x.o),c=ipoDate(x.cl),l=ipoL(x),sme=/SME/i.test(x.cat||"");
 var lst=l?"Listing "+l.getDate()+ordn(l.getDate())+" "+ipoTc(l.getMonth()):"Listing TBA";
-return'<div style="display:flex;justify-content:space-between;gap:12px;padding:16px;border-bottom:1px solid var(--ln)"><div style="flex:1;min-width:0"><div style="font-size:14px;color:var(--mut)">'+esc(x.c.replace(/\s*IPO\s*$/i,""))+'</div><div style="font-size:15px;color:var(--tx2);margin-top:6px">'+(sme?"SME":esc(x.cat||""))+'</div></div><div style="text-align:right;font-size:14px;color:var(--tx2);white-space:nowrap"><div style="color:var(--mut)">'+lst+'</div><div style="margin-top:4px">'+ipoRange(o,c)+'</div></div></div>'}
-function ipoRows(m){m=m||isub;if(!IPOD){ipoLoad();return ""}
+return'<div style="display:flex;justify-content:space-between;gap:12px;padding:16px;border-bottom:1px solid var(--ln)"><div style="flex:1;min-width:0"><div style="font-size:14px;color:var(--mut)">'+esc(ipoName(x.c))+'</div><div style="font-size:15px;color:var(--tx2);margin-top:6px">'+esc(ipoSym(ipoName(x.c))||ipoShort(x.c))+(sme?' <span style="color:#3b82f6;font-size:13px">SME</span>':'')+'</div></div><div style="text-align:right;font-size:14px;color:var(--tx2);white-space:nowrap"><div style="color:var(--mut)">'+lst+'</div><div style="margin-top:4px">'+ipoRange(o,c)+'</div></div></div>'}
+function ipoRows(m){m=m||isub;symLoad();if(!IPOD){ipoLoad();return ""}
 if(IPOD.err&&!IPOD.items.length)return "";
 var t=new Date();t.setHours(0,0,0,0);
-var by=function(f){return IPOD.items.filter(function(x){var o=ipoDate(x.o),c=ipoDate(x.cl),l=ipoDate(x.l);if(!o||!c)return false;return f(o,c,l)}).sort(function(p,q){return ipoDate(p.o)-ipoDate(q.o)})};
+var by=function(f){return IPOD.items.filter(function(x){var o=ipoDate(x.o),c=ipoDate(x.cl),l=ipoL(x);if(!o||!c)return false;return f(o,c,l)}).sort(function(p,q){return ipoDate(p.o)-ipoDate(q.o)})};
 var live=by(function(o,c){return o<=t&&c>=t}),up=by(function(o){return o>t}),aw=by(function(o,c,l){return c<t&&(!l||l>=t)});
 var sec=function(title,L,lim){if(!L.length)return"";var v=L.slice(0,lim).map(ipoRow).join("");
 if(L.length>lim)v+='<div style="text-align:right;padding:14px 16px 16px"><button onclick="setTab(\'ipo\')" style="background:none;border:0;color:var(--ac);font-size:15px">View all</button></div>';
