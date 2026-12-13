@@ -808,7 +808,7 @@ function renderNav(){var a=tab=="funds"?"acc":tab;var T=[["acc","Home"],["watch"
 document.getElementById("nv").innerHTML=T.map(function(x){return'<button class="'+(a==x[0]?"on":"")+'" onclick="setTab(\''+x[0]+'\')"><svg viewBox="0 0 24 24"'+(a==x[0]&&x[0]=="ord"?' fill="currentColor"':'')+'>'+IC[x[0]]+'</svg>'+x[1].replace("&","&amp;")+'</button>'}).join("");
 document.getElementById("fab").style.display=(tab=="funds"||tab=="acc"||tab=="ipo")?(tab=="ipo"?"flex":"none"):"flex"}
 function ixCell(n){var d=S.ix[n].p-S.ix[n].c,pc=d/S.ix[n].c*100;
-return'<div class="c"><div>'+n+'</div><div class="v"><b class="'+cls(d)+'">'+f2(S.ix[n].p)+'</b><span>'+(d>0?"+":"")+f2(d)+' ('+(pc>0?"+":"")+pc.toFixed(2)+'%)</span></div></div>'}
+return'<div class="c" style="cursor:pointer" onclick="openQs(\''+n+'\')"><div>'+n+'</div><div class="v"><b class="'+cls(d)+'">'+f2(S.ix[n].p)+'</b><span>'+(d>0?"+":"")+f2(d)+' ('+(pc>0?"+":"")+pc.toFixed(2)+'%)</span></div></div>'}
 function pins(){var p=S.pin;if(!p||p.length!=2||IXN.indexOf(p[0])<0||IXN.indexOf(p[1])<0)p=["NIFTY 50","NIFTY BANK"];return p}
 function qsPin(i){var p=pins().slice(),y=qsym;if(!y)return;if(p[1-i]==y)p[1-i]=p[i];p[i]=y;S.pin=p;save();renderIx();drawQs()}
 function renderIx(){var e=document.getElementById("ixs");if(!e)return;if(!stG("sp")){var tc=document.querySelector("#hdr .ttl .chev");if(tc)tc.classList.toggle("o",!!ixo);e.style.display="";e.innerHTML=ixCell("NIFTY 50")+ixCell("NIFTY BANK");return}e.style.display="";var pp=["NIFTY 50","NIFTY BANK"];e.innerHTML=ixCell(pp[0])+ixCell(pp[1]);return}
@@ -924,7 +924,7 @@ return'<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="flex:n
 function movers(m){var L=STOCKS.map(function(s){return s[0]}).filter(function(y){return S.px[y]>0&&S.cl[y]>0}).map(function(y){var p=S.px[y],c=S.cl[y];return{y:y,p:p,d:p-c,pc:(p-c)/c*100}});
 if(m=="h")L=L.filter(function(r){var h=HI52[ysym(r.y)];return h&&r.p>=h.h52*0.99}).map(function(r){r.hi=HI52[ysym(r.y)].h52;return r});
 if(m=="g")L.sort(function(a,b){return b.pc-a.pc});else if(m=="l")L.sort(function(a,b){return a.pc-b.pc});else if(m=="v")L.sort(function(a,b){return Math.abs(b.pc)-Math.abs(a.pc)});else L.sort(function(a,b){return b.pc-a.pc});
-L=L.slice(0,5);if(!L.length)return '<div style="padding:16px;color:var(--mut);font-size:14px">'+(m=="h"?"Abhi koi stock 52W high par nahi":"No data abhi")+'</div>';
+L=L.slice(0,5);if(!L.length)return '<div style="padding:16px;color:var(--mut);font-size:14px">'+(m=="h"?"No results":"No data abhi")+'</div>';
 return L.map(function(r){var up=r.d>=0;return'<div onclick="openQs(\''+r.y+'\')" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--ln)"><div style="flex:1;min-width:0"><div style="font-size:15px;color:var(--tx2)">'+r.y+'</div><div style="font-size:12px;color:var(--mut);margin-top:4px">'+(r.hi?"52W high "+f2(r.hi):"NSE")+'</div></div>'+spark(r.y,up)+'<div style="text-align:right;min-width:78px"><div class="'+cls(r.d)+'" style="font-size:15px">'+f2(r.p)+'</div><div class="'+cls(r.d)+'" style="font-size:12px;margin-top:4px">'+(r.pc>0?"+":"")+r.pc.toFixed(2)+'%</div></div></div>'}).join("")}
 function ovHTML(st){var pct=st.inv?(st.pl/st.inv*100).toFixed(2):"0.00";
 return'<div><div class="l">Invested</div><div class="v">'+M(f2(st.inv))+'</div></div><div class="c"><div class="l">Current</div><div class="v">'+M(f2(st.cur))+'</div></div><div class="r"><div class="l">Holdings P&amp;L</div><div class="v"><span class="'+cls(st.pl)+'">'+M(f2(st.pl))+'</span><span class="pp">'+pct+'%</span></div></div>'}
@@ -940,7 +940,7 @@ function homeHTML(){var st=pstat();ovFill();
 var fp='<div class="ovf"><div class="ovb" style="cursor:pointer" onclick="setTab(\'funds\')"><div class="ovh">'+ICON_CARD+'Funds</div><div class="ovn">&#8377; '+M(f2(S.cash))+'</div>'+ICON_CHEV+'</div><div class="ovb" style="cursor:pointer" onclick="setTab(\'port\')"><div class="ovh">'+ICON_BAG+'Positions</div><div class="ovn"><span class="m">P&amp;L</span><span class="'+cls(st.ppl)+'">'+M(f2(st.ppl))+'</span></div>'+ICON_CHEV+'</div></div>';
 var mv='<div style="margin:0 16px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;overflow:hidden">'+movers(mtab)+'<div style="display:flex;justify-content:space-between;padding:14px 16px;font-size:12px;color:var(--mut)"><span>Today\'s % change</span><span>NSE</span></div></div>';
 var ipo=ipoRows("all");
-var ic='<div style="margin:0 16px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;overflow:hidden">'+(htab=="ipo"?ipo:'<div style="padding:16px;color:var(--mut);font-size:14px">Practice app mein abhi available nahi</div>')+'</div>';
+var ic='<div style="margin:0 16px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;overflow:hidden">'+(htab=="ipo"?ipo:'<div style="padding:16px;color:var(--mut);font-size:14px">No results</div>')+'</div>';
 return fp+'<div style="padding:4px 0 0">'+tabs([["g","Top Gainers"],["l","Top Losers"],["v","High volatility Stocks"],["h","52W High Breakout"]],mtab,"setMt","")+'</div>'+mv+'<div style="height:16px"></div>'+tabs([["ipo","IPOs"],["eco","Economic calendar"],["ern","Earnings calendar"]],htab,"setHt","")+'<div style="height:12px"></div>'+ic+'<div style="height:16px"></div>'}
 var IPOD=null,ipoBusy=false;
 var ipoTry=0;
@@ -1005,7 +1005,7 @@ h=(!isH&&tcard)?tcard+tl:tl+tcard;
 h+=ks.length?ks.map(isH?hrow:function(k){var p=S.pos[k],l=S.px[p.sym],d=(l-p.avg)*p.qty+(p.r||0),z=p.qty==0;
 return'<div class="it ps'+(z?' z':'')+'" data-pk="'+esc(k)+'"'+(z?'':' onclick="exitPos(\''+k+'\')"')+'><div class="r1"><span class="qa">Qty. <b class="'+(z?'':'bl')+'">'+p.qty+'</b> &nbsp;Avg. <b>'+f2(p.avg)+'</b></span><span class="tag2">'+p.prod+'</span></div><div class="r1 nm3"><span class="n">'+dnameH(p.sym)+'</span><span class="'+cls(d)+'">'+M((d>0?"+":"")+f2(d))+'</span></div><div class="r2"><span>'+exch(p.sym)+'</span><span>LTP <b>'+f2(l)+'</b></span></div></div>'}).join(""):emptyV("case",isH?"No holdings":"No positions",isH?"Buy equities from your watchlist":"Place an order from your watchlist")}
 if(tab=="ipo"){
-if(itab!="ipo")h='<div style="padding:16px;color:var(--mut);font-size:14px">Practice app mein abhi available nahi</div>';
+if(itab!="ipo")h='<div style="padding:16px;color:var(--mut);font-size:14px">No results</div>';
 else{h='<div class="sub"><div class="l">'+ico("search")+ico("sl")+'</div><div class="r">'+[["ongoing","Live"],["upcoming","Upcoming"],["applied","Closed"]].map(function(a){return'<button class="'+(isub==a[0]?"on":"")+'" onclick="isub=\''+a[0]+'\';renderList()">'+a[1]+'</button>'}).join("")+'</div></div><div style="border-top:1px solid var(--ln)"></div>';
 h+=ipoRows()}}
 if(tab=="acc"){h=homeHTML()}
