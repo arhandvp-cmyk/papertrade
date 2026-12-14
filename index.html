@@ -258,7 +258,9 @@ html{overflow-x:hidden}
 .dbar{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--ln)}
 .dbar .b{flex:1;padding:13px;font-size:15px}
 #qs{z-index:17}
-.qbox{max-height:42vh;overflow-y:auto;border-radius:16px 16px 0 0;background:var(--bg)}
+.qbox{max-height:42vh;overflow-y:hidden;overscroll-behavior:contain;transition:max-height .28s cubic-bezier(.2,.8,.2,1);border-radius:16px 16px 0 0;background:var(--bg)}
+.qbox.full{max-height:84vh;overflow-y:auto}
+.qbox.drag{transition:none}
 .qh{background:var(--bg2);padding:22px 24px 20px;border-bottom:1px solid var(--ln)}
 .qt{font-size:22px;color:var(--tx2)}
 .qs2{margin-top:10px;font-size:15px;color:var(--tx2);display:flex;gap:10px;flex-wrap:wrap;letter-spacing:.3px}
@@ -1330,9 +1332,25 @@ var acts=mode=="srch"?'<div class="acts" style="display:flex"><button class="b i
 return'<div class="w" onclick="openQs(\''+sym+'\')"><div><div class="s">'+dnameH(sym)+'</div><div class="e">'+exch(sym)+'</div></div>'+right+acts+'</div>'}
 function grpCard(){return'<div class="gc"><div class="gh"><span><b>Default</b> <i>('+STOCKS.length+')</i></span><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></div>'+STOCKS.map(function(s){return wrow(s[0],"n50")}).join("")+'</div>'}
 function selRow(y){openQs(y)}
-function openQs(y){qsym=y;document.getElementById("qs").classList.add("show");drawQs();document.getElementById("qbx").scrollTop=0}
-function closeQs(){qsym=null;document.getElementById("qs").classList.remove("show")}
+function qsReset(){var b=document.getElementById("qbx");b.classList.remove("full","drag");b.style.maxHeight="";b.scrollTop=0}
+function openQs(y){qsym=y;qsReset();document.getElementById("qs").classList.add("show");drawQs();document.getElementById("qbx").scrollTop=0}
+function closeQs(){qsym=null;document.getElementById("qs").classList.remove("show");qsReset()}
 document.getElementById("qs").addEventListener("click",function(e){if(e.target.id=="qs")closeQs()});
+/* Quote sheet: swipe up = full screen, swipe down = collapse / close */
+(function(){var b=document.getElementById("qbx"),sy=0,sh=0,st=0,dr=0,wasFull=false;
+function H(f){return Math.round(window.innerHeight*f)}
+b.addEventListener("touchstart",function(e){if(e.touches.length!=1)return;sy=e.touches[0].clientY;sh=b.offsetHeight;st=b.scrollTop;dr=0;wasFull=b.classList.contains("full")},{passive:true});
+b.addEventListener("touchmove",function(e){if(e.touches.length!=1)return;var dy=sy-e.touches[0].clientY;
+if(!dr){if(Math.abs(dy)<8)return;if(wasFull){if(dy<0&&st<=0&&b.scrollTop<=0)dr=1;else return}else dr=1}
+e.preventDefault();b.classList.add("drag");
+b.style.maxHeight=Math.max(H(.2),Math.min(H(.84),sh+dy))+"px"},{passive:false});
+function end(){if(!dr)return;dr=0;var h=b.offsetHeight;b.classList.remove("drag");b.style.maxHeight="";
+if(!wasFull&&h<H(.32)){closeQs();return}
+var full=wasFull?h>H(.84)-70:h>sh+40;
+b.classList.toggle("full",full);if(!full)b.scrollTop=0}
+b.addEventListener("touchend",end);b.addEventListener("touchcancel",end);
+})();
+
 function qsBasket(side){var y=qsym;if(!y)return;S.bsk=S.bsk||[];S.bsk.push({sym:y,side:side,t:Date.now()});save();toast((side=='B'?'BUY':'SELL')+' basket mein add hua: '+y)}
 function qsTrade(side){var y=qsym;closeQs();openOrd(y,side)}
 function qsWl(){toggleWl(qsym);drawQs()}
@@ -1351,7 +1369,7 @@ if(isOpt(y))h+=optDepth(y,pr);
 var nt=S.notes&&S.notes[y];if(nt)h+='<div class="qn">Note: '+esc(nt)+'</div>';
 (S.al||[]).forEach(function(al,i){if(al.sym==y)h+='<div class="qn" onclick="clrAl('+i+')">Alert '+(al.dir>0?"\u25B2 ":"\u25BC ")+f2(al.px)+' \u00B7 tap to remove</div>'});
 if(!ix&&!isOpt(y))h+=depthHTML(y,pr,open);
-h+='<div class="dr"><h4>Day\'s range</h4><div class="lh"><div><span>Low</span><b>'+f2(lo)+'</b></div><div style="text-align:right"><span>High</span><b>'+f2(hi)+'</b></div></div><div class="bar"><i style="left:'+Math.min(pl,po)+'%;width:'+Math.abs(pl-po)+'%;background:'+col+'"></i><u style="left:'+pl+'%"></u><s style="left:'+po+'%"></s></div></div>';
+h+='<div class="dr"><h4>Day\'s range</h4><div class="lh"><div><span>Low</span><b>'+f2(lo)+'</b></div><div style="text-align:right"><span>High</span><b>'+f2(hi)+'</b></div></div><div class="bar"><i style="left:'+Math.min(50,pl)+'%;width:'+Math.abs(pl-50)+'%;background:'+col+'"></i><u style="left:50%"></u><s style="left:'+pl+'%"></s></div></div>';
 h+='<div>'+K("Open",f2(o))+(ix?"":K("High",f2(hi))+K("Low",f2(lo)))+K("Prev. close",f2(cl))+(ix&&!open?K("Indicative close",f2(pr)):"")+(ix?"":(isOpt(y)?"":K("Volume",vol.toLocaleString("en-IN")))+K("Avg. price",f2(avg))+(isOpt(y)?"":K("Lower circuit",cir(.8))+K("Upper circuit",cir(1.2))))+'</div>'+(isOpt(y)?"":'<div class="apx"><h4>Apps</h4><div class="apr" onclick="nf()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#f5b800"/><path d="M12 18V8M7.5 12L12 7.5 16.5 12" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Fundamentals</div><div class="apr" onclick="nf()"><svg viewBox="0 0 24 24"><path d="M13 2L5 13h6l-1 9 8-11h-6z" fill="#3d7ff5"/></svg>Technicals</div></div>')+(ix?'<div class="pnx"><span>Pin to overview</span><div><button class="'+(pins()[0]==y?"on":"")+'" onclick="qsPin(0)">Spot 1</button><button class="'+(pins()[1]==y?"on":"")+'" onclick="qsPin(1)">Spot 2</button></div></div>':"")+(isOpt(y)?'':'<div>'+'<div class="kr" style="color:'+(inw?"var(--dn)":"var(--ac)")+'" onclick="qsWl()"><span>'+(inw?"Remove from watchlist":"Add to watchlist")+'</span></div></div>')+'<div style="height:30px"></div>';
 b.innerHTML=h;b.scrollTop=sc}
 function editFunds(){fundsRoll();ord=null;var e=equity(),u=marginOf(S.pos);document.getElementById("bx").innerHTML='<div class="ob"><div style="font-size:17px;font-weight:600;color:var(--tx2);margin-bottom:6px">Edit funds</div><div style="font-size:13px;color:var(--mut);margin-bottom:14px">Available cash set karo. Available margin = cash minus used margin (\u20B9'+f2(u)+'). Change payin ya payout ki tarah record hoga, P&amp;L par asar nahi padega.</div><div class="f"><label>Available cash (\u20B9)<input id="ef" type="number" inputmode="decimal" value="'+Math.round(e*100)/100+'"></label></div><div class="err" id="eferr" style="padding:0 0 10px"></div><div class="bt2"><button class="b buy" style="background:var(--up)" onclick="saveFunds()">Save</button><button class="b gh" onclick="closeOrd()">Cancel</button></div></div>';document.getElementById("sh").classList.add("show")}
