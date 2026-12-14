@@ -1335,8 +1335,8 @@ return'<div class="w" onclick="openQs(\''+sym+'\')"><div><div class="s">'+dnameH
 function grpCard(){return'<div class="gc"><div class="gh"><span><b>Default</b> <i>('+STOCKS.length+')</i></span><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span></div>'+STOCKS.map(function(s){return wrow(s[0],"n50")}).join("")+'</div>'}
 function selRow(y){openQs(y)}
 function qsReset(){var b=document.getElementById("qbx");b.classList.remove("full","drag");b.style.maxHeight="";b.scrollTop=0}
-function openQs(y){qsym=y;qsReset();document.getElementById("qs").classList.add("show");drawQs();document.getElementById("qbx").scrollTop=0}
-function closeQs(){qsym=null;document.getElementById("qs").classList.remove("show");qsReset()}
+var qsCh=false;function openQs(y,ch){qsym=y;qsCh=!!ch;qsReset();document.getElementById("qs").classList.add("show");drawQs();document.getElementById("qbx").scrollTop=0}
+function closeQs(){qsym=null;qsCh=false;document.getElementById("qs").classList.remove("show");qsReset()}
 document.getElementById("qs").addEventListener("click",function(e){if(e.target.id=="qs")closeQs()});
 /* Quote sheet: swipe up = full screen, swipe down = collapse / close */
 (function(){var b=document.getElementById("qbx"),sy=0,sh=0,st=0,dr=0,wasFull=false;
@@ -1365,7 +1365,7 @@ var vol=S.vol[y]||0,avg=(hi+lo+pr)/3,cir=function(m){return f2(Math.round(cl*m*2
 var pl=hi==lo?50:Math.max(0,Math.min(100,50+(pr-cl)/(hi-lo)*100)),col="var(--dn)";
 var I={chart:'<svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>',chain:'<svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg>',bell:'<svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg>',note:'<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>',gtt:'<svg viewBox="0 0 24 24"><path d="M3 8h8M2 12h7M3 16h8M13 6l8 6-8 6z"/></svg>'};
 var h='<div class="qh"><div class="qt">'+dnameH(y)+'</div><div class="qs2"><span>'+exch(y)+'</span><span>'+f2(pr)+'</span><span class="'+cls(d)+'">'+(d>0?"+":"")+f2(d)+' ('+(pc>=0?"+":"")+pc.toFixed(2)+'%)</span></div></div>';
-if(!ix){var CART='<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 4h2.5l2 11h10l2-8H7M10 20h.01M17 20h.01"/></svg>';var bt=function(s,l,bg){return'<button class="bsp" style="background:'+bg+'" onclick="qsTrade(\''+s+'\')"><span class="bl">'+l+'</span>'+(isOpt(y)?'<span class="cb" onclick="event.stopPropagation();qsBasket(\''+s+'\')">'+CART+'</span>':'')+'</button>'};h+='<div class="qb">'+bt('B','BUY','var(--buy)')+bt('S','SELL','var(--dn)')+'</div>'}
+if(!ix){var CART='<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M3 4h2.5l2 11h10l2-8H7M10 20h.01M17 20h.01"/></svg>';var bt=function(s,l,bg){return'<button class="bsp" style="background:'+bg+'" onclick="qsTrade(\''+s+'\')"><span class="bl">'+l+'</span>'+(isOpt(y)&&qsCh?'<span class="cb" onclick="event.stopPropagation();qsBasket(\''+s+'\')">'+CART+'</span>':'')+'</button>'};h+='<div class="qb">'+bt('B','BUY','var(--buy)')+bt('S','SELL','var(--dn)')+'</div>'}
 h+='<div class="qr"><button class="ql" onclick="qsChart(\''+y+'\')">'+I.chart+'View chart</button>'+(isOpt(y)?'<button class="ql" onclick="qsWl()">'+(inw?"Remove from watchlist":'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add to watchlist')+'</button>':'<button class="ql" onclick="'+(OU[y]?"closeQs();openChain(\'"+y+"\')":"nf()")+'">'+I.chain+'Option chain</button>')+'</div><div class="qr"><button class="ql" onclick="setAlert(\''+y+'\')">'+I.bell+'Set alert</button>'+(isOpt(y)?'':'<button class="ql" onclick="addNote(\''+y+'\')">'+I.note+'Add notes</button>')+(ix?"":'<button class="ql" onclick="nf()">'+I.gtt+'Create GTT</button>')+'</div>';
 if(isOpt(y))h+=optDepth(y,pr);
 var nt=S.notes&&S.notes[y];if(nt)h+='<div class="qn">Note: '+esc(nt)+'</div>';
@@ -1773,7 +1773,7 @@ function openChain(u){oc.u=OU[u]?u:oc.u;oc.ex=expiries(oc.u);if(!oc.ex.length)re
 function closeChain(){oc.open=false;document.getElementById("ocp").classList.remove("show")}
 function ocSetE(e){oc.e=e;drawChain(true)}
 function ocSwap(){var L=["NIFTY 50","NIFTY BANK","SENSEX"];oc.u=L[(L.indexOf(oc.u)+1)%3];oc.ex=expiries(oc.u);oc.e=oc.ex[0].e;drawChain(true)}
-function ocTap(k,t){var x=oc.ex.filter(function(a){return a.e==oc.e})[0];openQs(optReg(oc.u,oc.e,x.w,k,t))}
+function ocTap(k,t){var x=oc.ex.filter(function(a){return a.e==oc.e})[0];openQs(optReg(oc.u,oc.e,x.w,k,t),true)}
 function ocVals(u,e,K,sp){var cp=optPrice(u,e,K,"CE"),pp=optPrice(u,e,K,"PE"),c0=optPrev(u,e,K,"CE"),p0=optPrev(u,e,K,"PE"),T=tau(e),lc=olFresh(OL[okey(u,e,K,"CE")]),lp=olFresh(OL[okey(u,e,K,"PE")]),m=(ivFor(u,sp,K)*100).toFixed(2),ic=lc?ivImp(sp,K,T,cp,"CE"):0,ip=lp?ivImp(sp,K,T,pp,"PE"):0;
 return{cp:cp,pp:pp,cc:c0>0?(cp-c0)/c0*100:0,pc:p0>0?(pp-p0)/p0*100:0,iv:m,ivc:lc?(ic>0?(ic*100).toFixed(2):"-"):m,ivp:lp?(ip>0?(ip*100).toFixed(2):"-"):m}}
 function ocFoot(u,e,sp,atm,c){var st=optPrice(u,e,atm,"CE")+optPrice(u,e,atm,"PE"),v=ocVals(u,e,atm,sp),a=parseFloat(v.ivc),b=parseFloat(v.ivp),aiv=(a>0&&b>0)?((a+b)/2).toFixed(2):(a>0?a:b>0?b:(ivFor(u,sp,atm)*100).toFixed(2));return'<div><span>ATM IV</span><b>'+aiv+'</b></div><div><span>Straddle</span><b>'+f2(st)+'</b></div><div><span>Lot size</span><b>'+c.lot+'</b></div><div><span>Expiry in</span><b>'+dlab(e)+'</b></div>'}
