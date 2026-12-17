@@ -1480,9 +1480,16 @@ days.push({ms:ld,c5:a});return days}
 function cpAgg(l,g){var out=[],cur=null;l.forEach(function(x){var gi=Math.floor(x[0]/g);if(!cur||cur.g!=gi){cur={g:gi,v:[x[0],x[1],x[2],x[3],x[4]]};out.push(cur)}else{cur.v[2]=Math.max(cur.v[2],x[2]);cur.v[3]=Math.min(cur.v[3],x[3]);cur.v[4]=x[4]}});return out.map(function(q){return q.v})}
 function cpSub(l,n,seedp){var out=[];l.forEach(function(x){var r=rng(hsh(seedp+"|"+x[0]));cpWalk(r,n,x[1],x[4],x[2],x[3]).forEach(function(q,j){out.push([x[0]*n+j,q[0],q[1],q[2],q[3]])})});return out}
 var RMAP={"1m":"1m","3m":"3m","5m":"5m","15m":"15m","1h":"1h","1D":"1d"},REAL={},rBusy={};
-function realLoad(y,k,force){var iv=RMAP[k];if(!iv||!S.live||!S.live.url)return;var key=y+"|"+k,r=REAL[key];if(rBusy[key])return;if(!force&&r&&Date.now()-r.t<25000)return;rBusy[key]=1;
+function realLoad(y,k,force){var iv=RMAP[k];if(!iv||!S.live||!S.live.url)return;var key=y+"|"+k,r=REAL[key];if(rBusy[key])return;if(!force&&r&&Date.now()-r.t<10000)return;rBusy[key]=1;
 fetch(S.live.url+"?s=cd&cd="+encodeURIComponent(ysym(y))+"&iv="+iv+"&_="+Date.now(),{cache:"no-store"}).then(function(x){if(!x.ok)throw new Error("HTTP "+x.status);return x.json()}).then(function(j){if(j.ok&&j.bars&&j.bars.length){REAL[key]={t:Date.now(),bars:j.bars};if(cp&&cp.y===y&&cp.k===k)cpDraw()}}).catch(function(){}).then(function(){rBusy[key]=0})}
-function cpSeries(y,k){var iv=RMAP[k];if(iv){var rb=REAL[y+"|"+k];if(rb)return rb.bars.map(function(b){return[b[0]*1000+19800000,b[1],b[2],b[3],b[4]]});realLoad(y,k,false)}return cpSeriesSim(y,k)}
+/* live candle: the real bars (Upstox) lag by up to a minute, so the running candle is built from the live price */
+function cpLive(y,k,a){var s=CPS[k]*1000,p=price(y),now=Date.now();if(!a.length||!(p>0)||!isOpen())return a;var last=a[a.length-1],L;
+if(s>=86400000){if(Math.floor((last[0]+19800000)/86400000)!=Math.floor((now+19800000)/86400000))return a;L=last.slice();L[4]=p;L[2]=Math.max(L[2],p);L[3]=Math.min(L[3],p);return a.slice(0,-1).concat([L])}
+var t0=Math.floor((now+19800000)/86400000)*86400000-19800000+555*60000;if(now<t0)return a;var bs=t0+Math.floor((now-t0)/s)*s;
+if(last[0]>bs)return a;
+if(last[0]==bs){L=last.slice();L[4]=p;L[2]=Math.max(L[2],p);L[3]=Math.min(L[3],p);return a.slice(0,-1).concat([L])}
+var o=last[4];return a.concat([[bs,o,Math.max(o,p),Math.min(o,p),p]])}
+function cpSeries(y,k){var iv=RMAP[k];if(iv){var rb=REAL[y+"|"+k];if(rb)return cpLive(y,k,rb.bars.map(function(b){return[b[0]*1000,b[1],b[2],b[3],b[4]]}));realLoad(y,k,false)}return cpSeriesSim(y,k)}
 function cpSeriesSim(y,k){var s=CPS[k],days=cpDays(y).filter(function(d){return d.c5&&d.c5.length}),out=[];
 if(s>=86400){var D=days.map(function(d){var c=d.c5,hi=-1e9,lo=1e9;c.forEach(function(x){hi=Math.max(hi,x[2]);lo=Math.min(lo,x[3])});return[d.ms+33300000,c[0][1],hi,lo,c[c.length-1][4]]});if(s==86400)return D;
 var key=s==604800?function(t){return Math.floor((Math.floor((t+19800000)/86400000)+3)/7)}:function(t){var q=new Date(t+19800000);return q.getUTCFullYear()*12+q.getUTCMonth()};var cur=null;
