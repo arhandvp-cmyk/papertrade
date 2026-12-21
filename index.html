@@ -459,7 +459,7 @@ sup{font-size:.6em;line-height:0}
 .orw.at .sk span{background:#3f3f54;color:#fff;padding:12px 18px;border-radius:6px}
 .ocf{display:flex;justify-content:space-around;padding:12px 6px 4px;box-shadow:0 -1px 6px rgba(0,0,0,.08);text-align:center;font-size:14px;color:var(--mut);flex:none}
 .ocf b{display:block;font-size:19px;font-weight:600;color:var(--tx2);margin-top:4px}
-.ocoi{position:relative;overflow:hidden}.ocoi b,.ocoi i{display:block;position:relative;z-index:1}.ocoi i{font-style:normal;font-size:11px}.ocoi .ob{position:absolute;left:0;bottom:0;height:3px;opacity:.85}.ocoi .ob-c{background:var(--up)}.ocoi .ob-p{background:var(--dn)}.dep{padding:6px 16px 14px;font-size:13px}.dep .dr{display:grid;grid-template-columns:repeat(6,1fr);padding:5px 0;text-align:right}.dep .dr span:nth-child(-n+3){text-align:left}.dep .dh{color:var(--mut)}.dep .bd{color:var(--buy)}.dep .of{color:var(--dn)}
+.ocoi{position:relative;overflow:hidden}.ocoi b,.ocoi i{display:block;position:relative;z-index:1}.ocoi i{font-style:normal;font-size:11px}.ocoi .ob{position:absolute;left:0;bottom:0;height:3px;opacity:.85}.ocoi .ob-c{background:var(--up)}.ocoi .ob-p{background:var(--dn)}.dep{padding:6px 16px 14px;font-size:13px}.dep .dr{display:grid;grid-template-columns:repeat(6,1fr);padding:5px 0;text-align:right}.dep .dr span:nth-child(-n+3){text-align:left}.dep .dh{color:var(--mut)}.dep .dbid{color:var(--buy)}.dep .dofr{color:var(--dn)}
 .qb .cb{display:inline-flex;align-items:center;margin-left:10px;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.18);vertical-align:middle}
 .qb .bsp{display:flex;align-items:stretch;padding:0;overflow:hidden;height:50px;flex:1;border:0;border-radius:8px;color:#fff;font:600 15px/1 Inter,system-ui,sans-serif;letter-spacing:.5px}.qb .bsp .bl{flex:1;display:flex;align-items:center;justify-content:center}.qb .bsp .cb{margin:0;padding:0;border-radius:0;width:64px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.22)}
 .ntag{flex:none;background:#eef0f3;color:#5b6170;font-size:10.5px;font-weight:500;padding:3px 5px;border-radius:4px}
@@ -1739,7 +1739,7 @@ function ocOI(u,e,K,sp,t){var d=DPD[okey(u,e,K,t)];if(!d||!(d.oi>0))return'<b>-<
 return'<b>'+(d.oi/100000).toFixed(2)+'</b><span class="ob '+(t=="CE"?"ob-c":"ob-p")+'" style="width:'+bar.toFixed(0)+'%"></span>'}
 function optDepth(y,pr){var m=S.oc[y],d=m?DPD[okey(m.u,m.e,m.k,m.t)]:null,hd='<div class="dr dh"><span>Bid</span><span>Orders</span><span>Qty</span><span>Offer</span><span>Orders</span><span>Qty</span></div>';
 if(!d||!d.bids)return'<div class="dep">'+hd+'<div class="dr"><span>-</span></div></div>';var rows="",i;
-for(i=0;i<5;i++){var b=d.bids[i]||{},s=d.asks[i]||{};rows+='<div class="dr"><span class="bd">'+(b.p?f2(b.p):"-")+'</span><span>'+(b.o||"-")+'</span><span>'+(b.q||"-")+'</span><span class="of">'+(s.p?f2(s.p):"-")+'</span><span>'+(s.o||"-")+'</span><span>'+(s.q||"-")+'</span></div>'}
+for(i=0;i<5;i++){var b=d.bids[i]||{},s=d.asks[i]||{};rows+='<div class="dr"><span class="dbid">'+(b.p?f2(b.p):"-")+'</span><span>'+(b.o||"-")+'</span><span>'+(b.q||"-")+'</span><span class="dofr">'+(s.p?f2(s.p):"-")+'</span><span>'+(s.o||"-")+'</span><span>'+(s.q||"-")+'</span></div>'}
 return'<div class="dep">'+hd+rows+'</div>'}
 function ocNote(u,e,ks){return ""}
 var OU={"NIFTY 50":{n:"NIFTY",step:50,lot:65,wk:true,vm:1},"NIFTY BANK":{n:"BANKNIFTY",step:100,lot:30,wk:false,vm:1.12},"SENSEX":{n:"SENSEX",step:100,lot:20,wk:true,vm:1,wd:4}};
