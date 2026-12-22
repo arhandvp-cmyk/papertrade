@@ -701,6 +701,9 @@ html,body{overscroll-behavior-y:none}
 .ofx span{display:flex;align-items:center;gap:6px}.ofx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
 .it.ps,.hr{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .wh{touch-action:pan-y}
+.wlr .dh{touch-action:none;cursor:grab;align-self:stretch;display:flex;align-items:center}
+.wlr.mv{position:relative;z-index:3;background:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.rn{background:var(--bg);color:var(--tx2);border-radius:8px;padding:20px;width:100%;max-width:340px}.rn input{width:100%;margin:16px 0;padding:10px 0;border:0;border-bottom:2px solid var(--ac);background:none;color:inherit;font:inherit;font-size:16px;outline:0}.rn div{display:flex;justify-content:flex-end;gap:12px}.rn button{border:0;background:none;color:var(--mut);font:600 15px inherit;font-family:inherit;padding:8px 12px}.rn button.ok{color:var(--ac)}
 body.wfx #hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--hd)}
 body.wfx #hdr:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:var(--bg);border-radius:24px 24px 0 0;z-index:1}
 body.wfx .gc .gh{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,150px) + 6px);z-index:3;background:var(--bg);box-shadow:0 -6px 0 var(--bg)}
@@ -857,7 +860,7 @@ function wtBtn(a){return'<button data-k="'+a[0]+'" class="'+(a[0]==wtab?"on":"")
 function wtPaint(){var t=document.getElementById("wtt");if(!t)return;wtOff=((wtOff%wtW)+wtW)%wtW;t.style.transform="translate3d("+(-wtOff)+"px,0,0)"}
 function wtFling(){cancelAnimationFrame(wtRaf);(function f(){if(Math.abs(wtV)<.15||!document.getElementById("wtt"))return;wtOff+=wtV;wtV*=.95;wtPaint();wtRaf=requestAnimationFrame(f)})()}
 function wtTap(k){if(k)setW(k)}
-function wtInit(){var v=document.getElementById("wtv"),t=document.getElementById("wtt");if(!v||!t)return;
+function wtInit(){WTI=wKeys().map(function(k){return[k,esc(wName(k))]});var v=document.getElementById("wtv"),t=document.getElementById("wtt");if(!v||!t)return;
 t.innerHTML=WTI.map(wtBtn).join("");wtW=t.scrollWidth||1;var n=Math.ceil(Math.max(v.clientWidth,500)/wtW)+2,h="",i;for(i=0;i<n;i++)h+=WTI.map(wtBtn).join("");t.innerHTML=h;wtPaint();
 var down=false,moved=false,sx=0,so=0,lx=0,lt=0,tgt=null;
 v.onpointerdown=function(e){down=true;moved=false;sx=lx=e.clientX;so=wtOff;lt=performance.now();wtV=0;cancelAnimationFrame(wtRaf);tgt=e.target.closest("button");if(tgt)tgt.classList.add("pr");try{v.setPointerCapture(e.pointerId)}catch(x){}};
@@ -880,14 +883,14 @@ function ptrDone(){var w=document.getElementById("ptr");if(w){w.style.display="n
 function ptrRetract(){var w=document.getElementById("ptr");if(!w){PTR.busy=false;return}PTR.busy=true;var c=w.querySelector(".pk");c.style.transition="transform .2s cubic-bezier(.2,.7,.3,1)";c.style.transform="translate3d(0,"+PT_HID+"px,0)";setTimeout(ptrDone,230)}
 function ptrRefresh(){var p=Promise.resolve();try{if(typeof liveOn=="function"&&liveOn()){fastT=0;p=liveFetch(true)||Promise.resolve()}}catch(x){}try{renderAll()}catch(x){}return p}
 function ptrEnd(){var was=PTR.act;PTR.on=false;PTR.act=false;if(!was)return;if(PTR.dy*.75/PT_MAX>=.5){PTR.busy=true;var w=document.getElementById("ptr");if(w){w.classList.add("hold");var c=w.querySelector(".pk");if(c){c.style.transition="transform .18s ease-out";c.style.transform="translate3d(0,"+(PT_HID+60)+"px,0)"}}var lim=new Promise(function(r){setTimeout(r,9000)});Promise.race([ptrRefresh(),lim]).then(ptrRetract,ptrRetract);return}ptrRetract()}
-document.addEventListener("touchstart",function(e){PTR.on=false;PTR.act=false;var w0=document.getElementById("ptr");if(w0&&!PTR.busy&&!w0.classList.contains("hold")&&w0.style.display!="none")ptrDone();if(e.touches.length!=1||ptrBlocked())return;var t=e.target;if(t&&t.closest&&t.closest(".fab,#wtv,input,textarea,select"))return;if((window.scrollY||document.documentElement.scrollTop||0)>0)return;PTR.sy=e.touches[0].clientY;PTR.sx=e.touches[0].clientX;PTR.dy=0;PTR.on=true},{passive:true});
+document.addEventListener("touchstart",function(e){PTR.on=false;PTR.act=false;var w0=document.getElementById("ptr");if(w0&&!PTR.busy&&!w0.classList.contains("hold")&&w0.style.display!="none")ptrDone();if(e.touches.length!=1||ptrBlocked())return;var t=e.target;if(t&&t.closest&&t.closest(".fab,#wtv,.dh,input,textarea,select"))return;if((window.scrollY||document.documentElement.scrollTop||0)>0)return;PTR.sy=e.touches[0].clientY;PTR.sx=e.touches[0].clientX;PTR.dy=0;PTR.on=true},{passive:true});
 document.addEventListener("touchmove",function(e){if(!PTR.on)return;var dy=e.touches[0].clientY-PTR.sy,dx=e.touches[0].clientX-PTR.sx;
 if(!PTR.act){if(Math.abs(dx)>Math.abs(dy)+4||dy<-6){PTR.on=false;return}if(dy<8)return;if((window.scrollY||document.documentElement.scrollTop||0)>0){PTR.on=false;return}PTR.act=true}
 if(e.cancelable)e.preventDefault();PTR.dy=dy;ptrSet(Math.max(0,Math.min(1,dy*.75/PT_MAX)))},{passive:false});
 document.addEventListener("touchend",ptrEnd);document.addEventListener("touchcancel",ptrEnd);
 /* swipe the page content left/right to move to the next/previous sub-tab (content follows the finger, like Kite) */
 var RLRET=false,SW={on:false,act:false,busy:false,sx:0,sy:0,dx:0,v:0,lx:0,lt:0,dir:0,nk:null,cl:null,W:0,supp:0};
-var SWP={watch:{ks:function(){return["wl","n50","fo"]},get:function(){return wtab},set:function(v){wtab=v},fn:"setW",loop:true},
+var SWP={watch:{ks:function(){return wKeys()},get:function(){return wtab},set:function(v){wtab=v},fn:"setW",loop:true},
 ord:{ks:function(){return["open","done","gtt","bask","sip"]},get:function(){return otab},set:function(v){otab=v},fn:"setO"},
 port:{ks:function(){return["hold","pos"]},get:function(){return ptab},set:function(v){ptab=v},fn:"setP"},
 ipo:{ks:function(){return["ipo","gs","auc","ca"]},get:function(){return itab},set:function(v){itab=v},fn:"setI"}};
@@ -1014,7 +1017,21 @@ var none=function(s){return'<div style="padding:16px;color:var(--mut);font-size:
 if(m=="all"){var all=sec("Live",live,5)+sec("Awaiting listing",aw,1)+sec("Upcoming",up,5);return all||none("Abhi koi IPO nahi hai")}
 var L=m=="ongoing"?live:m=="upcoming"?up:aw;
 return L.length?L.map(ipoRow).join(""):none(m=="ongoing"?"Abhi koi IPO open nahi hai":m=="upcoming"?"Koi upcoming IPO nahi":"Koi closed IPO nahi")}
-function WLM_HTML(){var ic=function(p){return'<svg viewBox="0 0 24 24"><path d="'+p+'"/></svg>'};var pen=ic("M4 20h4L19 9l-4-4L4 16zM14 6l4 4"),bin=ic("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),dg='<svg viewBox="0 0 24 24" class="dg"><circle cx="9" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>';var rows=["watchlist","Nifty 50","NSE F&amp;O Stocks"].map(function(n){return'<div class="wlr">'+dg+'<span class="wln">'+n+'</span><button class="wib" onclick="toast(\'Practice mode mein edit nahi hota\')" aria-label="Edit">'+pen+'</button><button class="wib" onclick="toast(\'Practice mode mein delete nahi hota\')" aria-label="Delete">'+bin+'</button></div>'}).join("");return'<div class="wlt"><button class="on">My watchlists <span class="bdg">3</span></button><button onclick="toast(\'Discover practice app mein nahi hai\')">Discover <span class="bdg g">35</span></button></div>'+rows+'<div class="wlnew"><button onclick="toast(\'Practice mode mein ek hi watchlist hai\')">+ New watchlist</button></div>'}
+var WDEF={wl:"watchlist",n50:"Nifty 50",fo:"NSE F&O Stocks"},WDRAG=null;
+function wKeys(){var k=(S.wo||[]).filter(function(x){return WDEF[x]});Object.keys(WDEF).forEach(function(x){if(k.indexOf(x)<0)k.push(x)});return k}
+function wName(k){return(S.wn&&S.wn[k])||WDEF[k]}
+function wRen(k){var d=document.createElement("div");d.className="dlg show";d.innerHTML='<div class="rn"><b>Rename watchlist</b><input maxlength="30"><div><button>Cancel</button><button class="ok">Save</button></div></div>';document.body.appendChild(d);
+var i=d.querySelector("input"),b=d.querySelectorAll("button");i.value=wName(k);i.focus();i.select();
+function ok(){var v=i.value.trim();if(!v){i.focus();return}S.wn=S.wn||{};S.wn[k]=v;save();d.remove();renderList()}
+b[0].onclick=function(){d.remove()};b[1].onclick=ok;i.onkeydown=function(e){if(e.key=="Enter")ok()}}
+document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest(".wlr .dh");if(!h||WDRAG)return;e.preventDefault();var r=h.parentNode;WDRAG={r:r,y:e.clientY,id:e.pointerId};r.classList.add("mv")});
+document.addEventListener("pointermove",function(e){var d=WDRAG;if(!d||e.pointerId!=d.id)return;var r=d.r,H=r.offsetHeight,dy=e.clientY-d.y,n;
+while(dy>H/2&&(n=r.nextElementSibling)&&n.classList.contains("wlr")){r.parentNode.insertBefore(n,r);d.y+=H;dy-=H}
+while(dy<-H/2&&(n=r.previousElementSibling)&&n.classList.contains("wlr")){r.parentNode.insertBefore(n,r.nextSibling);d.y-=H;dy+=H}
+r.style.transform="translateY("+dy+"px)"});
+function wDrop(e){var d=WDRAG;if(!d||e.pointerId!=d.id)return;WDRAG=null;d.r.classList.remove("mv");d.r.style.transform="";S.wo=[].map.call(document.querySelectorAll(".wlr"),function(x){return x.getAttribute("data-k")});save()}
+document.addEventListener("pointerup",wDrop);document.addEventListener("pointercancel",wDrop);
+function WLM_HTML(){var ic=function(p){return'<svg viewBox="0 0 24 24"><path d="'+p+'"/></svg>'};var pen=ic("M4 20h4L19 9l-4-4L4 16zM14 6l4 4"),bin=ic("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),dg='<svg viewBox="0 0 24 24" class="dg"><circle cx="9" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>';var rows=wKeys().map(function(k){return'<div class="wlr" data-k="'+k+'"><span class="dh">'+dg+'</span><span class="wln">'+esc(wName(k))+'</span><button class="wib" onclick="wRen(\''+k+'\')" aria-label="Edit">'+pen+'</button><button class="wib" onclick="toast(\'Practice mode mein delete nahi hota\')" aria-label="Delete">'+bin+'</button></div>'}).join("");return'<div class="wlt"><button class="on">My watchlists <span class="bdg">3</span></button><button onclick="toast(\'Discover practice app mein nahi hai\')">Discover <span class="bdg g">35</span></button></div>'+rows+'<div class="wlnew"><button onclick="toast(\'Practice mode mein ek hi watchlist hai\')">+ New watchlist</button></div>'}
 function ipoPrice(p){var m=/([\d.,]+)\s*to\s*([\d.,]+)/i.exec(p||"");if(!m)return"-";return"₹"+Math.round(+m[1].replace(/,/g,""))+" - ₹"+Math.round(+m[2].replace(/,/g,""))}
 function ipoBList(mode){if(!IPOD){ipoLoad();return null}
 var t=new Date();t.setHours(0,0,0,0);
@@ -1034,11 +1051,12 @@ var L=ipoBList(isub);if(L===null)return sb+'<div style="padding:16px;color:var(-
 var body=L.length?L.map(function(x){return ipoBRow(x,isub=="ongoing"||(isub=="all"&&ipoDate(x.o)<=new Date(new Date().setHours(0,0,0,0))))}).join(""):'<div style="padding:16px;color:var(--mut);font-size:14px">No results</div>';
 return sb+body}
 function renderList(){
+if(WDRAG)return;
 var h="",dayH="";
 if(tab=="watch"){
 if(q.trim()){var all=IXN.concat(STOCKS.map(function(s){return s[0]})).filter(function(s){return s.toLowerCase().indexOf(q.trim().toLowerCase())>-1});
 h=all.length?all.map(function(s){return wrow(s,"srch")}).join(""):emptyV("doc","No results","Try another symbol, eg: infy")}
-else if(wtab=="wl"){h=msHTML()+grpCard(S.wl,"wl")}
+else if(wtab=="wl"){h=msHTML()+S.wl.map(function(s){return wrow(s,"wl")}).join("")}
 else if(wtab=="fo"){h=msHTML()+grpCard(S.fo,"fo")}
 else h=msHTML()+grpCard(STOCKS.map(function(s){return s[0]}),"n50")}
 if(tab=="ord"){
@@ -1153,7 +1171,7 @@ pgShow('<div class="afw"><div class="wdh"><button onclick="closePg()" aria-label
 function wdGo(){if(wdM=="park")return nf();var a=parseFloat(document.getElementById("wda").value);if(!(a>0))return toast("Pehle amount daalo");if(wdM=="ins"&&a>500000)return toast("Instant withdrawal ka max \u20B9500000 hai");fundsRoll();if(a>avail())return toast("Itna available margin nahi hai");var n=new Date(),r="6"+String(Math.floor(Math.random()*1e11)).padStart(11,"0");S.cash-=a;S.payout+=a;S.eq.push(equity());S.wd=(S.wd||[]);S.wd.unshift({d:n.getFullYear()+"-"+z2(n.getMonth()+1)+"-"+z2(n.getDate()),m:wdM,a:a,r:r});S.wd=S.wd.slice(0,10);save();closePg();toast("\u20B9"+f2(a)+" withdrawn");renderAll()}
 /*SRCH*/
 function openSrch(){var o=document.getElementById("sov");if(!o){o=document.createElement("div");o.id="sov";o.innerHTML='<div class="sh"><button onclick="closeSrch()" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="sin" placeholder="Search eg: infy bse, nifty fut" autocomplete="off" autocapitalize="off" oninput="sRender()"></div><div class="sg">Adding to group <b id="sgn">Default</b></div><div class="stb">'+["#","MF","IPO","Events","Brands","ETF","G-Sec"].map(function(t,i){return'<button class="'+(i?"":"on")+'"'+(i?' onclick="toast(\'Practice mode mein available nahi\')"':"")+'>'+t+'</button>'}).join("")+'</div><div id="sres"></div>';document.body.appendChild(o)}
-o.style.display="flex";var gn=document.getElementById("sgn");if(gn)gn.textContent=curL()===S.fo?"NSE F&O Stocks":"Default";var i=document.getElementById("sin");i.value="";sRender();setTimeout(function(){i.focus()},60)}
+o.style.display="flex";var gn=document.getElementById("sgn");if(gn)gn.textContent=curL()===S.fo?wName("fo"):"Default";var i=document.getElementById("sin");i.value="";sRender();setTimeout(function(){i.focus()},60)}
 function closeSrch(){var o=document.getElementById("sov");if(o)o.style.display="none";renderList()}
 var OPTQ={};
 function findU(t){for(var u in OU){if(!OU.hasOwnProperty(u))continue;var n=OU[u].n.toLowerCase(),f=u.toLowerCase().replace(/\s/g,"");if(t==n||t==f)return u}return null}
