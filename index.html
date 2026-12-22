@@ -782,6 +782,20 @@ function base(){return 1000000+S.payin-S.payout}
 function equity(){var v=S.cash;for(var k in S.pos)v+=S.pos[k].qty*S.px[S.pos[k].sym];return v}
 function marginOf(pos,pr){var m=0;for(var k in pos)if(!pr||pos[k].prod==pr)m+=posMargin(pos[k]);return m}
 function avail(){return equity()-marginOf(S.pos)}
+/* Zerodha equity + option charges (zerodha.com/charges, checked 22 Dec 2026). One call = one executed order */
+function chg(sym,side,qty,price,prod){var v=qty*price,B=side=="B",o=isOpt(sym),dl=!o&&prod=="CNC",bse=exch(sym)=="BFO",
+br=o?20:dl?0:Math.min(20,v*.0003),
+stt=o?(B?0:v*.0015):dl?v*.001:(B?0:v*.00025),
+tx=v*(o?(bse?.000325:.0003553):.0000307),
+sebi=v*.000001,
+st=B?v*(o?.00003:dl?.00015:.00003):0,
+gst=.18*(br+tx+sebi),
+dp=(dl&&!B&&!(S.dp&&S.dp[sym]==rkey()))?15.34:0;
+return{br:br,stt:stt,tx:tx,sebi:sebi,st:st,gst:gst,dp:dp,tot:Math.round((br+stt+tx+sebi+st+gst+dp)*100)/100}}
+function chgAdd(t){var k=rkey();if(!S.chd||S.chd.k!=k)S.chd={k:k,v:0};S.chd.v+=t;S.chg=(S.chg||0)+t}
+function chgToday(){return S.chd&&S.chd.k==rkey()?S.chd.v:0}
+function chgShow(){if(!ord)return;readOrd();var pr=(ord.pm=="LMT"&&ord.price>0)?ord.price:S.px[ord.sym],c=chg(ord.sym,ord.side,ord.qty,pr,ord.prod),L=[["Brokerage",c.br],["STT",c.stt],["Exchange charges",c.tx],["SEBI charges",c.sebi],["Stamp duty",c.st],["GST",c.gst],["DP charges",c.dp],["Total",c.tot]];
+showDlg("Charges",L.map(function(x){return x[0]+": \u20B9"+x[1].toFixed(2)}).join("<br>"))}
 function apply(o,pr,dry){if(!dry)fundsRoll();
 var pos=JSON.parse(JSON.stringify(S.pos)),cash=S.cash,k=o.sym+"|"+o.prod,p=pos[k]||{sym:o.sym,prod:o.prod,qty:0,avg:0,r:0};
 if(p.r==null)p.r=0;
@@ -792,11 +806,12 @@ if(p.qty!=0&&(p.qty>0)!=(sg>0)){var cq=Math.min(o.qty,Math.abs(p.qty));p.r+=(p.q
 if(p.qty==0||(p.qty>0)==(sg>0)){p.avg=(Math.abs(p.qty)*p.avg+o.qty*pr)/(Math.abs(p.qty)+o.qty)}
 else if(o.qty>Math.abs(p.qty)){p.avg=pr}
 p.qty+=sg;cash-=sg*pr;
+var ch=chg(o.sym,o.side,o.qty,pr,o.prod);cash-=ch.tot;
 if(p.qty==0)p.avg=0;
 if(p.qty==0&&!p.r)delete pos[k];else pos[k]=p;
 var eq=cash,mg=0;for(var j in pos){eq+=pos[j].qty*S.px[pos[j].sym];mg+=posMargin(pos[j])}
-if(eq-mg<0)return"Insufficient funds. Required margin "+f2(mg)+", available "+f2(eq);
-if(!dry){S.pos=pos;S.cash=cash;S.hist.unshift({t:Date.now(),sym:o.sym,side:o.side,qty:o.qty,price:pr,prod:o.prod,type:o.type});S.hist=S.hist.slice(0,100);try{recOpt(o.sym)}catch(e){}save()}
+if(eq-mg<0&&!(Math.abs(p.qty)<Math.abs(p.qty-sg)))return"Insufficient funds. Required margin "+f2(mg)+", available "+f2(eq);
+if(!dry){S.pos=pos;S.cash=cash;chgAdd(ch.tot);if(ch.dp){S.dp=S.dp||{};S.dp[o.sym]=rkey()}S.hist.unshift({ch:ch.tot,t:Date.now(),sym:o.sym,side:o.side,qty:o.qty,price:pr,prod:o.prod,type:o.type});S.hist=S.hist.slice(0,100);try{recOpt(o.sym)}catch(e){}save()}
 return null}
 var SV={search:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.8 15.8L21 21"/></svg>',
 sl:'<svg viewBox="0 0 24 24"><path d="M6 3v18M3.8 15.5h4.4M12 3v18M9.8 8.5h4.4M18 3v18M15.8 15.5h4.4"/></svg>',
@@ -1064,7 +1079,7 @@ h='<div class="mnu"><div class="pr" onclick="openProfile()"><div class="pav">'+A
 +'<div class="ver">PaperTrade v1 &middot; practice app</div></div>'}
 if(tab=="funds"){fundsRoll();var DP=dayPos(),u=marginOf(S.pos),e=equity();
 var k=0,R=function(a,b){return'<div class="fr'+(k++%2==0?' s':'')+'"><span>'+a+'</span><span>'+M(f2(b))+'</span></div>'},G=function(){k=0;return'<div class="gap"></div>'};
-h='<div class="fb"><button style="background:var(--up)" onclick="addF()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add funds</button><button style="background:var(--buy)" onclick="wdF()"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8M3 3v5h5"/></svg>Withdraw</button></div><div class="f2" style="margin-top:0"><div onclick="editFunds()"><span>Available cash</span><b>'+M(f2(e))+'</b></div><div><span>Used margin</span><b>'+M(f2(u))+'</b></div></div><div style="height:25px"></div>'+R("Opening balance",S.fd.open)+R("Payin",S.payin-S.fd.p0)+R("Payout",S.payout-S.fd.o0)+R("SPAN",0)+R("Delivery margin",marginOf(DP,"CNC"))+R("Exposure",marginOf(DP,"MIS"))+R("Option premium",0)+G()+R("Collateral (Liquid funds)",0)+R("Collateral (Equity)",0)+R("Total collateral",0)}
+h='<div class="fb"><button style="background:var(--up)" onclick="addF()"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add funds</button><button style="background:var(--buy)" onclick="wdF()"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8M3 3v5h5"/></svg>Withdraw</button></div><div class="f2" style="margin-top:0"><div onclick="editFunds()"><span>Available cash</span><b>'+M(f2(e))+'</b></div><div><span>Used margin</span><b>'+M(f2(u))+'</b></div></div><div style="height:25px"></div>'+R("Opening balance",S.fd.open)+R("Payin",S.payin-S.fd.p0)+R("Payout",S.payout-S.fd.o0)+R("SPAN",0)+R("Delivery margin",marginOf(DP,"CNC"))+R("Exposure",marginOf(DP,"MIS"))+R("Option premium",0)+R("Charges (today)",chgToday())+R("Charges (total)",S.chg||0)+G()+R("Collateral (Liquid funds)",0)+R("Collateral (Equity)",0)+R("Total collateral",0)}
 if(RLRET){RLRET=h;return}document.getElementById("lst").innerHTML=h;dayBar(dayH)}
 function renderAll(){renderNav();renderHdr();renderList()}
 var RT={watch:["wtab",["wl","n50","fo"]],ord:["otab",["open","done"]],port:["ptab",["pos","hold"]],ipo:["itab",["ipo","gs","auc","ca"]]};
@@ -1255,8 +1270,8 @@ k.onpointermove=function(e){if(!drag)return;dx=Math.max(0,Math.min(mx(),e.client
 var end=function(){if(!drag)return;drag=false;if(dx>=mx()*.85){k.style.transition="transform .1s";k.style.transform="translateX("+mx()+"px)";place();setTimeout(rs,350)}else rs()};
 k.onpointerup=end;k.onpointercancel=end;
 k.onkeydown=function(e){if(e.key=="Enter"||e.key==" "){e.preventDefault();place()}}}
-function updReq(){if(!ord)return;readOrd();if(ord.vr=="ice")icePL();var ol=document.getElementById("olots");if(ol&&ord.opt)ol.textContent=lotTxt(ord);var e=document.getElementById("omg");if(!e)return;var pr=(ord.pm=="LMT"&&ord.price>0)?ord.price:S.px[ord.sym],v=ord.qty*pr,mis=ord.prod=="MIS"&&!ord.opt,m=ord.opt?(ord.side=="B"?v:Math.max(v,.1*upx(S.oc[ord.sym].u)*ord.qty)):v/(mis?LEV:1),ch=Math.min(20,v*.0004),R="\u20B9";
-e.innerHTML='<span>Margin <b>'+R+(ord.opt?Math.round(m).toLocaleString("en-IN"):f2(m))+(mis?' ('+LEV+'x)':'')+'</b> <i>+</i> <b>'+R+f2(ch)+'</b></span><span>Avail. <b>'+R+f2(avail())+'</b></span><button onclick="updReq()" aria-label="Refresh margin">'+RF+'</button>'}
+function updReq(){if(!ord)return;readOrd();if(ord.vr=="ice")icePL();var ol=document.getElementById("olots");if(ol&&ord.opt)ol.textContent=lotTxt(ord);var e=document.getElementById("omg");if(!e)return;var pr=(ord.pm=="LMT"&&ord.price>0)?ord.price:S.px[ord.sym],v=ord.qty*pr,mis=ord.prod=="MIS"&&!ord.opt,m=ord.opt?(ord.side=="B"?v:Math.max(v,.1*upx(S.oc[ord.sym].u)*ord.qty)):v/(mis?LEV:1),ch=chg(ord.sym,ord.side,ord.qty,pr,ord.prod).tot,R="\u20B9";
+e.innerHTML='<span>Margin <b>'+R+(ord.opt?Math.round(m).toLocaleString("en-IN"):f2(m))+(mis?' ('+LEV+'x)':'')+'</b> <i>+</i> <b onclick="chgShow()">'+R+f2(ch)+'</b></span><span>Avail. <b>'+R+f2(avail())+'</b></span><button onclick="updReq()" aria-label="Refresh margin">'+RF+'</button>'}
 function refreshOrd(){if(!ord)return;var e2=document.getElementById("ons2");if(e2)e2.innerHTML=ostrip(ord.sym);var e=document.getElementById("ons");if(e&&!e2)e.textContent="\u20B9"+f2(S.px[ord.sym]);updReq()}
 function place(){readOrd();var o=ord;if(!o)return;typ();var l=S.px[o.sym],B=o.side=="B",open=isOpen();
 if(o.qty<1)return showErr("Quantity kam se kam 1 honi chahiye");
@@ -1779,7 +1794,7 @@ function optPrice(u,e,k,t){var L=OL[okey(u,e,k,t)];if(olFresh(L))return L.p;var 
 function optPrev(u,e,k,t){var L=OL[okey(u,e,k,t)];if(olFresh(L)&&L.c>0)return L.c;var S1=ucl(u);return r05(bs(S1,k,tau(e,1/365),ivFor(u,S1,k),t))}
 function optRefresh(s){var m=S.oc[s];if(!m)return;S.px[s]=optPrice(m.u,m.e,m.k,m.t);S.cl[s]=optPrev(m.u,m.e,m.k,m.t)}
 function optSettle(){var now=Date.now(),ch=false;Object.keys(S.pos).forEach(function(k){var p=S.pos[k],m=S.oc&&S.oc[p.sym];if(!m||p.qty==0||expMs(m.e)>now)return;
-var S0=upx(m.u),v=Math.max(0,m.t=="CE"?S0-m.k:m.k-S0),q=p.qty;S.cash+=q*v;p.r=(p.r||0)+(v-p.avg)*q;S.hist.unshift({t:now,sym:p.sym,side:q>0?"S":"B",qty:Math.abs(q),price:v,prod:p.prod,type:"EXP"});p.qty=0;p.avg=0;ch=true;toast("Expired: "+dname(p.sym)+" @ "+f2(v))});
+var S0=upx(m.u),v=Math.max(0,m.t=="CE"?S0-m.k:m.k-S0),q=p.qty,ec=Math.round((23.6+(q>0?q*v*.0015:0))*100)/100;S.cash+=q*v-ec;chgAdd(ec);p.r=(p.r||0)+(v-p.avg)*q;S.hist.unshift({ch:ec,t:now,sym:p.sym,side:q>0?"S":"B",qty:Math.abs(q),price:v,prod:p.prod,type:"EXP"});p.qty=0;p.avg=0;ch=true;toast("Expired: "+dname(p.sym)+" @ "+f2(v))});
 if(ch){S.pend=S.pend.filter(function(o){var m=S.oc&&S.oc[o.sym];return !(m&&expMs(m.e)<=now)});save()}}
 function optAll(){if(!S.oc)return;optSettle();Object.keys(S.oc).forEach(optRefresh);
 var now=Date.now();Object.keys(S.oc).forEach(function(s){var m=S.oc[s];if(expMs(m.e)>now-86400000)return;var used=S.wl.indexOf(s)>-1||S.fo.indexOf(s)>-1;for(var k in S.pos)if(S.pos[k].sym==s&&S.pos[k].qty!=0)used=true;S.pend.forEach(function(o){if(o.sym==s)used=true});if(!used){delete S.oc[s];delete S.px[s];delete S.cl[s];if(S.ocd)delete S.ocd[s]}})}
