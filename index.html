@@ -1428,7 +1428,8 @@ fetch(S.live.url+"?s="+encodeURIComponent(ys.join(","))+"&f=1&_="+now,{cache:"no
 IXN.forEach(function(y){var q=j[ysym(y)];if(!q||!(q.p>0))return;n++;if(q.t>0)LAG[y]=Math.max(0,Date.now()/1000-q.t);var p=Math.round(q.p*100)/100;S.ix[y].p=p;if(S.cd[y])cand(y,p)});
 var vx=j["^INDIAVIX"];if(vx&&vx.p>0)S.vix=vx.p;olStore(ol,j);if(!n)throw new Error("no price");
 fastGap=1000;liveErr="";liveOk=Date.now();optAll();renderIx();renderList();if(ord)refreshOrd();drawDet();drawQs();if(oc.open)drawChain();if(cp)cpTick()}).catch(function(){fastGap=Math.min(fastGap*2,8000)}).then(function(){clearTimeout(tm);fastBusy=false})}
-setInterval(liveFast,500);
+setInterval(liveFast,250);
+function ocNow(n){n=n||0;if(!oc.open||!liveOn())return;if(fastBusy||liveBusy){if(n<20)setTimeout(function(){ocNow(n+1)},200);return}if(isOpen()){fastT=0;liveFast()}else liveFetch(true)}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&liveOn()){fastGap=1000;fastT=0;liveFetch(true)}});
 window.addEventListener("online",function(){if(liveOn())liveFetch(true)});
 window.addEventListener("focus",function(){if(liveOn())liveFetch(true)});
@@ -1824,10 +1825,10 @@ function qsChart(y){closeQs();openCp(y)}
 /* ===== Option chain page ===== */
 function daysTo(e){var a=e.split("-"),n=new Date(Date.now()+19800000);return Math.round((Date.UTC(+a[0],+a[1]-1,+a[2])-Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()))/86400000)}
 function dlab(e){var d=daysTo(e);return d<=0?"Today":d<14?d+" Days":d<70?Math.round(d/7)+" Weeks":Math.round(d/30)+" Months"}
-function openChain(u){oc.u=OU[u]?u:oc.u;oc.ex=expiries(oc.u);if(!oc.ex.length)return toast("Koi expiry nahi mili");if(!oc.ex.some(function(x){return x.e==oc.e}))oc.e=oc.ex[0].e;oc.open=true;document.getElementById("ocp").classList.add("show");drawChain(true)}
+function openChain(u){oc.u=OU[u]?u:oc.u;oc.ex=expiries(oc.u);if(!oc.ex.length)return toast("Koi expiry nahi mili");if(!oc.ex.some(function(x){return x.e==oc.e}))oc.e=oc.ex[0].e;oc.open=true;document.getElementById("ocp").classList.add("show");drawChain(true);ocNow()}
 function closeChain(){oc.open=false;document.getElementById("ocp").classList.remove("show")}
-function ocSetE(e){oc.e=e;drawChain(true)}
-function ocSwap(){var L=["NIFTY 50","NIFTY BANK","SENSEX"];oc.u=L[(L.indexOf(oc.u)+1)%3];oc.ex=expiries(oc.u);oc.e=oc.ex[0].e;drawChain(true)}
+function ocSetE(e){oc.e=e;drawChain(true);ocNow()}
+function ocSwap(){var L=["NIFTY 50","NIFTY BANK","SENSEX"];oc.u=L[(L.indexOf(oc.u)+1)%3];oc.ex=expiries(oc.u);oc.e=oc.ex[0].e;drawChain(true);ocNow()}
 function ocTap(k,t){var x=oc.ex.filter(function(a){return a.e==oc.e})[0];openQs(optReg(oc.u,oc.e,x.w,k,t),true)}
 function ocVals(u,e,K,sp){var cp=optPrice(u,e,K,"CE"),pp=optPrice(u,e,K,"PE"),c0=optPrev(u,e,K,"CE"),p0=optPrev(u,e,K,"PE"),T=tau(e),lc=olFresh(OL[okey(u,e,K,"CE")]),lp=olFresh(OL[okey(u,e,K,"PE")]),m=(ivFor(u,sp,K)*100).toFixed(2),ic=lc?ivImp(sp,K,T,cp,"CE"):0,ip=lp?ivImp(sp,K,T,pp,"PE"):0;
 return{cp:cp,pp:pp,cc:c0>0?(cp-c0)/c0*100:0,pc:p0>0?(pp-p0)/p0*100:0,iv:m,ivc:lc?(ic>0?(ic*100).toFixed(2):"-"):m,ivp:lp?(ip>0?(ip*100).toFixed(2):"-"):m}}
