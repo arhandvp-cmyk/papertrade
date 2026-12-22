@@ -702,6 +702,7 @@ html,body{overscroll-behavior-y:none}
 .it.ps,.hr{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .wh{touch-action:pan-y}
 .swc{will-change:transform}
+.cr2{overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.cr2>*{flex:none}.cr2 .sp{width:1px;height:22px;background:var(--ln);margin:0 6px}.cr2 .dis{opacity:.35}.cr2 .sv{font-size:15px;padding-right:2px}.cr2 sub{font-size:11px}
 </style>
 
 </head>
@@ -1522,7 +1523,7 @@ cpAgg(l,g).forEach(function(q){out.push([base+q[0]*u,q[1],q[2],q[3],q[4]])})});
 return out}
 function cpNice(lo,hi,n){var r=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log(r)/Math.LN10)),f=r/m,st=(f<1.5?1:f<3?2:f<3.5?2.5:f<7.5?5:10)*m,o=[],v=Math.ceil(lo/st)*st;for(;v<=hi;v+=st)o.push(Math.round(v*1e6)/1e6);return o}
 function cpFmt(v){return v.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
-function openCp(y){cp={y:y,k:"15m",off:0,vis:0,sel:null,tool:null,tmp:null,xh:null,panel:false,pt:"md",pct:false,log:false,auto:true,ser:null,ct:S.cct||"c",ind:S.cind||{vol:true}};cpShell();document.getElementById("cpg").classList.add("show");cpTb();cpFoot();cpLegend();cpPanel();cpDraw();clearInterval(cpIv);cpIv=setInterval(cpClock,1000);cpClock()}
+function openCp(y){cp={y:y,k:"15m",off:0,vis:0,sel:null,tool:null,tmp:null,xh:null,panel:true,pt:"md",pct:false,log:false,auto:true,ser:null,ct:S.cct||"c",ind:S.cind||{vol:true}};cpShell();document.getElementById("cpg").classList.add("show");cpTb();cpFoot();cpLegend();cpPanel();cpDraw();clearInterval(cpIv);cpIv=setInterval(cpClock,1000);cpClock();depTick()}
 function closeCp(){cp=null;clearInterval(cpIv);document.getElementById("cpg").classList.remove("show")}
 function cpClock(){if(cp&&!cp.drag&&cp.geo)cpDraw();var e=document.getElementById("cpclk");if(!e)return;var d=new Date(Date.now()+19800000),z=function(n){return(n<10?"0":"")+n};e.textContent=z(d.getUTCHours())+":"+z(d.getUTCMinutes())+":"+z(d.getUTCSeconds())+" UTC+5:30"}
 var CI={x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',se:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>',l:'<svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',r:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',pl:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>',dn:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',cd:'<svg viewBox="0 0 24 24"><path d="M8 4v16M16 4v16"/><rect x="5.5" y="8" width="5" height="8" fill="var(--bg)"/><rect x="13.5" y="6" width="5" height="9" fill="var(--bg)"/></svg>',gr:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>',ck:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/></svg>',tg:'<svg viewBox="0 0 24 24"><path d="M4 15l8-8 6 6-8 8H4z"/></svg>',rf:'<svg viewBox="0 0 24 24"><path d="M19.5 11A7.5 7.5 0 006 7M4.5 4.5V8H8M4.5 13A7.5 7.5 0 0018 17M19.5 19.5V16H16"/></svg>',pn:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="4" y="12" width="16" height="8" style="fill:currentColor;stroke:none"/></svg>',st:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg>',dr:'<svg viewBox="0 0 24 24"><circle cx="6.5" cy="17.5" r="2.3"/><circle cx="17.5" cy="6.5" r="2.3"/><path d="M8.2 15.8l7.6-7.6"/></svg>',rt:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'};
@@ -1534,8 +1535,17 @@ function cpShell(){document.getElementById("cpg").innerHTML=
 +'<div class="cft" id="cpf"></div>'
 +'<div class="cbb" id="cpb"><div class="l"><button onclick="nf()" aria-label="Tools">'+CI.tg+'</button><button onclick="cpReset()" aria-label="Refresh">'+CI.rf+'</button></div><button class="pt" id="cppt" onclick="cpPanelT()" aria-label="Panel">'+CI.pn+'</button><button class="bs bb" id="cpB" onclick="cpBS(\'B\')">B</button><button class="bs ss" id="cpS" onclick="cpBS(\'S\')">S</button></div>'
 +'<div class="cdm" id="cdm" onclick="cpSheet(false)"></div><div class="cis" id="cis"></div><div class="crm" id="crm"></div>'}
-function cpTb(){var fav=(S.cfav||CPFAV).slice().sort(function(a,b){return CPS[a]-CPS[b]});if(fav.indexOf(cp.k)<0)fav.push(cp.k);
-document.getElementById("cpt2").innerHTML='<button onclick="nf()">'+CI.pl+'</button>'+fav.map(function(k){return'<button class="cv'+(k==cp.k?" on":"")+'" onclick="cpK(\''+k+'\')">'+cpShort(k)+'</button>'}).join("")+'<button class="cv cdd" onclick="cpSheet(true)" aria-label="More intervals">'+CI.dn+'</button><button onclick="cpTypes()" style="margin-left:6px" aria-label="Chart type">'+CI.cd+'</button><button onclick="cpInds()" aria-label="Indicators"><span class="fx">fx</span></button><button onclick="nf()">'+CI.gr+'</button><button onclick="nf()">'+CI.ck+'</button>'}
+function cpTb(){if(cp.ly!==cp.y){cp.ly=cp.y;cp.h=[];cp.r=[];cp.last=JSON.stringify(cpDrws())}
+function I(p){return'<svg viewBox="0 0 24 24">'+p+'</svg>'}
+function B(f,c,l,x){return'<button onclick="'+f+'" aria-label="'+l+'"'+(x||'')+'>'+c+'</button>'}
+var L='<i class="sp"></i>';
+document.getElementById("cpt2").innerHTML=B("nf()",I('<circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/>'),"Compare")+B("cpSheet(true)",cpShort(cp.k),"Interval",' class="cv"')+L+B("cpTypes()",CI.cd,"Chart type")+L+B("cpInds()",'<span class="fx">f<sub>x</sub></span>',"Indicators")+B("nf()",CI.gr,"Templates")+L+B("nf()",CI.ck,"Select")+L+B("cpTrash()",I('<path d="M4 6h16M9 6V3h6v3M6 6v15h12V6M10 10v7M14 10v7"/>'),"Delete drawings")+L+B("cpUndo(0)",I('<path d="M8 5L4 9l4 4M4 9h10a6 6 0 016 6v2"/>'),"Undo",cp.h.length?'':' class="dis"')+B("cpUndo(1)",I('<path d="M16 5l4 4-4 4M20 9H10a6 6 0 00-6 6v2"/>'),"Redo",cp.r.length?'':' class="dis"')+B("cpFull()",I('<rect x="3" y="3" width="18" height="18" rx="3"/>'),"Fullscreen")+B("cpSaveD()",'Save',"Save",' class="sv"')+B("cpSaveD()",CI.dn,"Save options",' class="cdd"')+L+B("nf()",I('<path d="M7 3h10l5 9-5 9H7l-5-9z"/><circle cx="12" cy="12" r="3.5"/>'),"Settings")}
+function cpSnap(){if(!cp||!document.getElementById("cpt2"))return;if(cp.ly!==cp.y){cpTb();return}var n=JSON.stringify(cpDrws());if(n!==cp.last){cp.h.push(cp.last);cp.r=[];cp.last=n;cpTb()}}
+document.addEventListener("pointerup",function(){setTimeout(cpSnap,0)},true);
+function cpUndo(re){cpSnap();var a=re?cp.r:cp.h,b=re?cp.h:cp.r;if(!a.length)return;b.push(cp.last);cp.last=a.pop();S.draw[cp.y]=JSON.parse(cp.last);cp.sel=null;save();cpTb();cpTbar();cpDraw()}
+function cpTrash(){if(cp.sel!=null)cpDel();else{S.draw[cp.y]=[];save();cpDraw()}cpSnap()}
+function cpFull(){var e=document.getElementById("cpg");if(document.fullscreenElement)document.exitFullscreen();else if(e.requestFullscreen)e.requestFullscreen();else nf()}
+function cpSaveD(){save();toast("Chart save ho gaya")}
 function cpK(k){cp.k=k;cp.ser=null;cp.off=0;cp.vis=0;cpTb();cpLegend();cpDraw();cpSheet(false)}
 function cpSheet(on){var g=document.getElementById("cpg");if(!on){g.classList.remove("sh");return}
 var r2=document.getElementById("cpt2"),bb=document.getElementById("cpb"),top=r2.offsetTop+r2.offsetHeight,cis=document.getElementById("cis"),fav=S.cfav||CPFAV;
@@ -1554,8 +1564,8 @@ m.innerHTML=["1D","5D","1M","3M","6M","1Y","All"].map(function(k){return'<div on
 function cpRange(k){document.getElementById("crm").classList.remove("show");var ser=cpSer();if(!ser.length)return;var dd={"1D":1,"5D":5,"1M":30,"3M":90,"6M":180,"1Y":365,All:1e5}[k],from=ser[ser.length-1][0]-dd*86400000,i=0;
 if(dd==1){var q=ser[ser.length-1][0]+19800000,d0=Math.floor(q/86400000)*86400000-19800000;while(i<ser.length&&ser[i][0]<d0)i++}else{while(i<ser.length&&ser[i][0]<from)i++}
 var cnt=ser.length-i;cp.vis=Math.max(12,Math.min(600,Math.round(cnt/.8)+1));cp.off=0;cpDraw()}
-function cpPanelT(){cp.panel=!cp.panel;cpFoot();cpPanel();cpDraw()}
-function cpPT(t){cp.pt=t;cpPanel()}
+function cpPanelT(){cp.panel=!cp.panel;cpFoot();cpPanel();cpDraw();depTick()}
+function cpPT(t){cp.pt=t;cpPanel();depTick()}
 function cpPanel(){var e=document.getElementById("cpn");if(!cp.panel){e.style.display="none";return}e.style.display="block";var y=cp.y,pr=price(y),h='<div class="tt">'+[["md","Market depth"],["oo","Open orders"],["ps","Positions"]].map(function(a){return'<button class="'+(cp.pt==a[0]?"on":"")+'" onclick="cpPT(\''+a[0]+'\')">'+a[1]+'</button>'}).join("")+'</div>';
 if(cp.pt=="md"){var d=isIx(y)?depthHTML(y,pr,false):liveOn()?depthReal(y):depthHTML(y,pr,isOpen());h+=d.replace('<table class="dp2">','<table class="md6">').replace(/Qty\./g,"Qty").replace('<td></td><td></td><td>','<td class="dn">Total</td><td></td><td>')+(isIx(y)?'<div class="em">Index me market depth nahi hota</div>':"")}
 else if(cp.pt=="oo"){var o=S.pend.filter(function(x){return x.sym==y});h+=o.length?o.map(function(x){return'<div class="or"><span>'+(x.side=="B"?"BUY":"SELL")+" "+x.qty+'</span><span>'+ptxt(x)+'</span></div>'}).join(""):'<div class="em">No open orders</div>'}
@@ -1754,7 +1764,7 @@ if(oc.open&&OU[oc.u]&&oc.e&&expMs(oc.e)>Date.now()){chainKs(oc.u,oc.e,upx(oc.u))
 if(typeof qsym!=="undefined"&&qsym&&isOpt(qsym)){var m=S.oc[qsym];a(m.u,m.e,m.k,m.t)}
 if(cp&&cp.panel&&cp.pt=="md"&&!isIx(cp.y)){var cy=ysym(cp.y);if(!seen[cy]){seen[cy]=1;out.unshift(cy)}}
 return out.slice(0,130)}
-function depTick(){if(!liveOn()||depBusy||document.hidden||!isOpen())return;var ks=depKeys();if(!ks.length)return;depBusy=true;
+function depTick(){if(!liveOn()||depBusy||document.hidden)return;var ks=depKeys();if(!ks.length||!isOpen()&&ks.every(function(y){return DPD[y.slice(0,2)=="o~"?y.slice(2):y]}))return;depBusy=true;
 fetch(S.live.url+"?s="+encodeURIComponent(ks.join(","))+"&dpo=1&_="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){ks.forEach(function(y){var d=j[y];if(d&&d.bids)DPD[y.slice(0,2)=="o~"?y.slice(2):y]=d});if(cp&&cp.panel&&cp.pt=="md")cpPanel();if(oc.open)drawChain(false);if(typeof qsym!=="undefined"&&qsym&&isOpt(qsym))drawQs()}).catch(function(){}).then(function(){depBusy=false})}
 setInterval(depTick,2500);
 function ocMaxOI(u,e,ks){var mx=0;ks.forEach(function(K){["CE","PE"].forEach(function(t){var d=DPD[okey(u,e,K,t)];if(d&&d.oi>mx)mx=d.oi})});return mx}
