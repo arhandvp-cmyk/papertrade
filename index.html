@@ -1475,7 +1475,7 @@ window.addEventListener("online",function(){if(liveOn())liveFetch(true)});
 window.addEventListener("focus",function(){if(liveOn())liveFetch(true)});
 function setLive(){var u=prompt("Live prices ke liye apna Worker URL daalo (band karne ke liye khaali chhodo).\nJaise: https://papertrade.naam.workers.dev",(S.live&&S.live.url)||"");
 if(u===null)return;u=u.trim();
-if(!u){S.live={url:"",on:false};save();toast("Live prices band");renderAll();return}
+if(!u){S.live={url:"",on:false,off:true};save();toast("Live prices band");renderAll();return}
 if(!/^https:\/\/[^\s]+$/.test(u))return toast("Sahi https link daalo");
 S.live={url:u.replace(/\/+$/,""),on:true,seeded:false};liveErr="";save();toast("Live prices check ho rahe hain...");
 liveFetch(true).then(function(){if(liveErr){S.live.on=false;save();toast("Live prices nahi mile: "+liveErr)}else toast("Live prices chalu ho gaye");renderAll()})}
@@ -1948,6 +1948,10 @@ setInterval(function(){if(!S.slt||!isOpen())return;Object.keys(S.slt).forEach(fu
 var l=S.px[p.sym],d=x.d,hit=x.sl&&(l-x.sl)*d<=0?"Stop loss":x.tg&&(l-x.tg)*d>=0?"Target":"";if(!hit)return;
 var er=apply({sym:p.sym,side:d>0?"S":"B",qty:Math.abs(p.qty),prod:p.prod,type:"MKT",price:l,trig:0},l,false);delete S.slt[k];save();toast(er?hit+" order rejected":hit+" hit: "+dname(p.sym)+" @ "+f2(l));renderList();if(cp)cpDraw()})},500);
 })();
+/* new devices: use the access server for live prices and real candle history, if it serves them */
+(function(){var busy=false;function tryLive(){var u=(localStorage.getItem("pt_auth_url")||"").replace(/\/+$/,"");if(busy||!u||!localStorage.getItem("pt_ok")||(S.live&&(S.live.url||S.live.off)))return;busy=true;
+fetch(u+"?s=cd&cd="+encodeURIComponent(ysym("RELIANCE"))+"&iv=1d&_="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!(j.ok&&j.bars&&j.bars.length)||S.live.url)return;S.live={url:u,on:true,seeded:false};save();liveFetch(true).then(function(){renderAll()})}).catch(function(){}).then(function(){busy=false})}
+tryLive();setInterval(tryLive,15000)})();
 </script>
 </body>
 </html>
