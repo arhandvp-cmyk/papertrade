@@ -225,7 +225,8 @@ html{overflow-x:hidden}
 #cmp{position:fixed;inset:0;z-index:40;background:var(--hd);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #cmp .ck{width:110px;height:110px;border-radius:50%;background:rgba(76,175,80,.18);display:flex;align-items:center;justify-content:center;margin-bottom:26px}
 #cmp .ck svg{width:56px;height:56px;fill:none;stroke:var(--up);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-#cmp h3{margin:0 0 8px;font-size:20px;font-weight:600;color:var(--tx2)}#cmp p{margin:0;color:var(--tx);font-size:16px;padding:0 20px}
+#cmp h3{margin:0 0 8px;font-size:20px;font-weight:600;color:var(--tx2)}#cmp p{margin:0;color:var(--tx);font-size:16px;padding:0 20px}#cmp{justify-content:flex-start;padding-top:18vh}#cmp p.sl{margin-top:38px;font-size:18px}
+#cmp .cb{position:absolute;left:24px;right:24px;bottom:calc(20px + env(safe-area-inset-bottom,0px));max-width:512px;margin:0 auto}#cmp .cb button{display:block;width:100%;height:50px;margin-top:14px;border:1px solid var(--ac);border-radius:4px;font:500 16px inherit;font-family:inherit;background:none;color:var(--ac)}#cmp .cb .rp{background:var(--ac);color:#fff}
 #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 16px;border-radius:3px;font-size:13px;display:none;z-index:30;max-width:90%;text-align:center}
 .ng{display:flex;justify-content:space-between;align-items:center}
 .ms{font-size:13px;color:var(--mut)}.ms.on{color:var(--up)}
@@ -1235,8 +1236,12 @@ S.pend=(S.pend||[]).filter(function(o){return!(o.sym==q.sym&&o.prod==q.prod)});
 save();renderAll();toast("Position delete ho gayi")})}
 function exitPos(k){var p=S.pos[k];if(!p||!p.qty)return;var m=S.oc&&S.oc[p.sym];if(m&&expMs(m.e)<=Date.now())return toast("Ye contract expire ho chuka hai");
 openOrd(p.sym,p.qty>0?"S":"B");ord.exit=true;ord.prod=p.prod;ord.qty=Math.abs(p.qty);ord.pm="MKT";ord.type="MKT";ord.price=S.px[p.sym];ord.ul=!!m;ord.more=false;drawOrd()}
-function cmpShow(q,n){var o=document.getElementById("cmp");if(!o){o=document.createElement("div");o.id="cmp";o.onclick=function(){o.style.display="none"};document.body.appendChild(o)}
-o.innerHTML='<div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>Completed</h3><p>'+q+' x '+esc(n)+'</p>';o.style.display="flex";clearTimeout(cmpShow.t);cmpShow.t=setTimeout(function(){o.style.display="none"},2000)}
+function cmpShow(od){var o=document.getElementById("cmp");if(!o){o=document.createElement("div");o.id="cmp";document.body.appendChild(o)}
+var n=dname(od.sym),lim=/^BANKNIFTY/.test(n)?600:/^NIFTY /.test(n)?1800:/^SENSEX/.test(n)?1000:0,sl=lim?Math.ceil(od.qty/lim):1;
+o.innerHTML='<div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h3>Completed</h3><p>'+(od.side=="B"?"BUY ":"SELL ")+od.qty+' x '+esc(n)+'</p>'+(sl>1?'<p class="sl">Placed '+sl+' sliced orders</p>':'')+'<div class="cb"><button class="rp">Repeat</button><button class="cl">Close</button></div>';
+o.querySelector(".cl").onclick=function(){o.style.display="none"};
+o.querySelector(".rp").onclick=function(){o.style.display="none";openOrd(od.sym,od.side);if(!ord)return;ord.qty=od.qty;ord.prod=od.prod;drawOrd()};
+o.style.display="flex"}
 function cancelP(id){S.pend=S.pend.filter(function(o){return o.id!=id});save();toast("Order cancelled");renderList()}
 var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],tc=0,lastOpen=null,det=null,dtf="1D";
 function ist(){var d=new Date(Date.now()+19800000);return{wd:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes(),key:d.getUTCFullYear()+"-"+d.getUTCMonth()+"-"+d.getUTCDate()}}
@@ -1328,7 +1333,7 @@ showErr("");
 if(o.vr=="ice")return placeIce(o,l,B,open);
 var od={sym:o.sym,side:o.side,qty:o.qty,prod:o.prod,type:o.type,price:o.price,trig:o.trig,amo:!open};
 var now=open&&(o.type=="MKT"||(o.type=="LMT"&&(B?l<=o.price:l>=o.price)));
-if(now){var er=apply(od,l,false);if(er)return showErr(er);toast("Order executed: "+(B?"BUY ":"SELL ")+o.qty+" "+dname(o.sym)+" @ "+f2(l));closeOrd();renderList();if(o.exit)cmpShow(o.qty,dname(o.sym));return}
+if(now){var er=apply(od,l,false);if(er)return showErr(er);closeOrd();renderList();cmpShow({sym:o.sym,side:o.side,qty:o.qty,prod:o.prod});return}
 var chk=apply(od,(o.type=="LMT"||o.type=="SL")?o.price:l,true);if(chk)return showErr(chk);
 od.id=S.id++;S.pend.push(od);save();toast(open?"Order placed (open)":"AMO order placed, market khulne par execute hoga");closeOrd();renderList()}
 function resetAll(){if(confirm("Sab reset karna hai? Positions, orders aur balance wapas shuru se.")){var n=S.name,gm=S.gmail,lv=S.live,fb=S.fab;S=fresh();S.name=n;S.gmail=gm||"";S.live=lv||{url:"",on:false};S.live.seeded=false;if(fb)S.fab=fb;S.oc={};ensure();save();toast("Account reset");renderAll()}}
