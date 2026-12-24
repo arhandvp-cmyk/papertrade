@@ -41,6 +41,7 @@ setInterval(function(){if(st=="pending"||st=="none"||st=="revoked")chk()},window
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="text-scale" content="scale">
 <title>PaperTrade</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#eceef0" id="tc">
@@ -704,6 +705,8 @@ html,body{overscroll-behavior-y:none}
 .ofx span{display:flex;align-items:center;gap:6px}.ofx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
 .it.ps,.hr{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .wh{touch-action:pan-y}
+#lst .w,#lst .it,#lst .hr,#lst .tool,#dayb>*{zoom:var(--fs,1)}
+#lst .it.ps,#lst .hr,body.ixf #lst .tool,#dayb>*{zoom:calc(var(--fs,1) * .87)}
 #cpc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cpov{position:absolute;width:0;height:0;z-index:2}#cpov>*{position:absolute;transform:translateY(-50%);box-sizing:border-box}
 #cpov .tl{left:0;height:0;border-top:1px solid;pointer-events:none;margin:0;padding:0}
@@ -1962,6 +1965,9 @@ var er=apply({sym:p.sym,side:d>0?"S":"B",qty:Math.abs(p.qty),prod:p.prod,type:"M
 (function(){var busy=false;function tryLive(){var u=(localStorage.getItem("pt_auth_url")||"").replace(/\/+$/,"");if(busy||!u||!localStorage.getItem("pt_ok")||(S.live&&(S.live.url||S.live.off)))return;busy=true;
 fetch(u+"?s=cd&cd="+encodeURIComponent(ysym("RELIANCE"))+"&iv=1d&_="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(!(j.ok&&j.bars&&j.bars.length)||S.live.url)return;S.live={url:u,on:true,seeded:false};save();liveFetch(true).then(function(){renderAll()})}).catch(function(){}).then(function(){busy=false})}
 tryLive();setInterval(tryLive,15000)})();
+/* follow the phone's font size setting (browsers that support meta text-scale) */
+(function(){var ios=/iP(hone|ad|od)/.test(navigator.userAgent),pr=null;function f(){var r=parseFloat(getComputedStyle(document.documentElement).fontSize)/16;
+if(ios){if(!pr){pr=document.createElement("span");pr.style.cssText="position:absolute;visibility:hidden;left:-99px";pr.style.font="-apple-system-body";document.body.appendChild(pr)}r=parseFloat(getComputedStyle(pr).fontSize)/17}if(r>0)document.documentElement.style.setProperty("--fs",Math.max(.85,Math.min(1.3,r)).toFixed(3))}f();document.addEventListener("visibilitychange",f);window.addEventListener("resize",f)})();
 </script>
 </body>
 </html>
