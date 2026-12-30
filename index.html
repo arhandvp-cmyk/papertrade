@@ -80,6 +80,7 @@ svg{display:block}
 .tb.sp button{padding:12px 14px 11px}.tb.sp button.on:after{left:14px}
 .tb.cen{justify-content:center;gap:8px}
 .tb.cen button{padding:12px 24px 11px}.tb.cen button.on:after{left:24px}
+.tb.cen.pf{gap:0}.tb.cen.pf button{padding:12px 12px 11px}.tb.cen.pf button.on:after{left:12px}
 .lay{margin-left:auto;flex:none;width:40px;height:36px;border-radius:18px;background:#d9e4f6;display:flex;align-items:center;justify-content:center;margin-right:16px;border:0}
 .lay svg{width:21px;height:21px;stroke:var(--ac);fill:none;stroke-width:1.8}
 .card{margin:0 16px;background:var(--bg);border-radius:4px;box-shadow:0 1px 8px rgba(30,30,60,.13);position:relative;z-index:2}
@@ -878,7 +879,7 @@ function tabs(arr,cur,fn,mode){return'<div class="tb '+mode+'">'+arr.map(functio
 function ico(k,fn){return'<button onclick="'+(fn||"nf()")+'" aria-label="'+k+'">'+SV[k]+'</button>'}
 function tBuy(y){var t={q:0,v:0};(S.hist||[]).forEach(function(h){if(h.sym==y&&h.prod=="CNC"&&h.side=="B"&&h.price>0){t.q+=h.qty;t.v+=h.qty*h.price}});return t}
 function pstat(){var o={hk:[],pk:[],ppl:0,inv:0,cur:0,pl:0,dpl:0,dbase:0};Object.keys(S.pos).forEach(function(k){var p=S.pos[k];if(p.prod=="CNC"){if(p.qty==0)return;var l=S.px[p.sym],c=S.cl[p.sym];o.hk.push(k);o.inv+=Math.abs(p.qty)*p.avg;o.cur+=Math.abs(p.qty)*l;o.pl+=(l-p.avg)*p.qty+(p.r||0);var t=tBuy(p.sym),n=Math.max(0,Math.min(t.q,p.qty)),av=t.q?t.v/t.q:0;o.dpl+=n*(l-av)+(p.qty-n)*(l-c);o.dbase+=n*av+Math.abs(p.qty-n)*c}else{o.pk.push(k);o.ppl+=(S.px[p.sym]-p.avg)*p.qty+(p.r||0)}});return o}
-function ptabs(st){return'<div class="tb cen">'+[["hold","Holdings",st.hk.length],["pos","Positions",st.pk.length]].map(function(a){return'<button class="'+(ptab==a[0]?"on":"")+'" onclick="setP(\''+a[0]+'\')">'+a[1]+'<em class="bd" id="bd_'+a[0]+'"'+(a[2]?"":' style="display:none"')+'>'+a[2]+'</em></button>'}).join("")+'</div>'}
+function ptabs(st){return'<div class="tb cen pf">'+[["hold","Holdings",st.hk.length],["pos","Positions",st.pk.length]].map(function(a){return'<button class="'+(ptab==a[0]?"on":"")+'" onclick="setP(\''+a[0]+'\')">'+a[1]+'<em class="bd" id="bd_'+a[0]+'"'+(a[2]?"":' style="display:none"')+'>'+a[2]+'</em></button>'}).join("")+'</div>'}
 function pbadges(st){[["hold",st.hk.length],["pos",st.pk.length]].forEach(function(a){var e=document.getElementById("bd_"+a[0]);if(e){e.textContent=a[1];e.style.display=a[1]?"":"none"}})}
 function psumH(st){if(ptab!="hold")return'<span>Total P&amp;L</span><b class="'+cls(st.ppl)+'">'+M((st.ppl>0?"+":"")+f2(st.ppl))+'</b>';var pp=st.inv?st.pl/st.inv*100:0;return'<div class="t1"><div><span>Invested</span><b>'+M(f2(st.inv))+'</b></div><div class="rt"><span>Current</span><b>'+M(f2(st.cur))+'</b></div></div><div class="t2"><span>P&amp;L</span><div class="v"><b class="'+cls(st.pl)+'">'+M((st.pl>0?"+":"")+f2(st.pl))+'</b><i class="pp '+cls(st.pl)+'">'+M((pp>0?"+":"")+pp.toFixed(2)+"%")+'</i></div></div>'}
 function hrow(k){var p=S.pos[k],l=S.px[p.sym],c=S.cl[p.sym],inv=Math.abs(p.qty)*p.avg,d=(l-p.avg)*p.qty+(p.r||0),pp=inv?d/inv*100:0,dc=c?(l-c)/c*100:0;
