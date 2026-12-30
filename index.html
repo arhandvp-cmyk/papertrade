@@ -1215,7 +1215,7 @@ sp=upx(u);if(!(sp>0))return{u:u,err:"Spot price abhi nahi mila, thodi der baad t
 expiries(u).forEach(function(ex){chainKs(u,ex.e,sp).ks.forEach(function(K){if(k&&K!=k)return;["CE","PE"].forEach(function(T){if(typ&&T!=typ)return;res.push({u:u,e:ex.e,w:ex.w,k:K,t:T})})})});
 return{u:u,list:res.slice(0,60),n:res.length}}
 function optCmp(p,q){var a=p.e.split("-"),b=q.e.split("-"),ma=+a[0]*12+ +a[1],mb=+b[0]*12+ +b[1];if(ma!==mb)return ma-mb;var wp=p.w?1:0,wq=q.w?1:0;if(wp!==wq)return wp-wq;return p.e<q.e?-1:p.e>q.e?1:0}
-function optLbl(c){var a=c.e.split("-"),m=OU[c.u];return m.n+" "+(c.w?z2(+a[2])+"<sup>"+ordn(+a[2])+"</sup> <span class=\"wb\">W</span> ":"")+MN[+a[1]-1]+" "+c.k+" "+c.t}
+function optLbl(c){var a=c.e.split("-"),m=OU[c.u];return m.n+" "+(c.w?z2(+a[2])+"<sup>"+ordn(+a[2])+"</sup> <span class=\"wb\">W</span> "+mlast(c.u,c.e):"")+MN[+a[1]-1]+" "+c.k+" "+c.t}
 function optSub(c){if(!c.w)return"";var a=c.e.split("-");return(+a[2])+" "+MN[+a[1]-1]+" WEEKLY"}
 function optEnsure(s){if(isOpt(s))return true;var c=OPTQ[s];if(!c)return false;optReg(c.u,c.e,c.w,c.k,c.t);return true}
 function optRow(c){var s=osym(c.u,c.e,c.w,c.k,c.t);OPTQ[s]=c;var a=curL().indexOf(s)>-1,sub=optSub(c);return'<div class="w" onclick="sOpen(\''+s+'\')" style="display:flex;align-items:center;gap:12px"><span class="ntag">'+(/^(SENSEX|BANKEX)/i.test(c.u)?"BFO":"NFO")+'</span><div style="flex:1;min-width:0"><div class="s">'+optLbl(c)+'</div>'+(sub?'<div class="e">'+sub+'</div>':'')+'</div><div class="acts" style="display:flex"><button class="pl'+(a?" on":"")+'" onclick="event.stopPropagation();sAdd(\''+s+'\')" aria-label="Add">'+(a?"\u2713":"+")+'</button></div></div>'}
@@ -1380,7 +1380,7 @@ h+='<div class="sec2">Overview</div><div class="kvs" style="padding-bottom:90px"
 if(!ix)h+='<div class="dbar"><button class="b buy" onclick="openOrd(\''+y+'\',\'B\')">Buy</button><button class="b sell" onclick="openOrd(\''+y+'\',\'S\')">Sell</button></div>';
 bx.innerHTML=h;bx.scrollTop=sc}
 
-var HOL=[20260126,20260303,20260326,20260331,20260403,20260414,20260501,20260528,20260626,20260914,20261002,20261020,20261110,20261124,20261225],qsym=null;
+var HOL=[20260126,20260303,20260326,20260331,20260403,20260414,20260501,20260528,20260626,20260914,20261002,20261020,20261110,20261124,20261225,20270126,20270310,20270322,20270326,20270414,20270415,20270419,20270517,20270616,20271029],qsym=null;
 var cls=function(n){return n>0?"up":n<0?"dn":""};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function tradeDay(ms){var d=new Date(ms+19800000),w=d.getUTCDay(),k=d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate();return w>0&&w<6&&HOL.indexOf(k)<0}
@@ -1870,8 +1870,9 @@ if(ch){S.pend=S.pend.filter(function(o){var m=S.oc&&S.oc[o.sym];return !(m&&expM
 function optAll(){if(!S.oc)return;optSettle();Object.keys(S.oc).forEach(optRefresh);
 var now=Date.now();Object.keys(S.oc).forEach(function(s){var m=S.oc[s];if(expMs(m.e)>now-86400000)return;var used=S.wl.indexOf(s)>-1||S.fo.indexOf(s)>-1;for(var k in S.pos)if(S.pos[k].sym==s&&S.pos[k].qty!=0)used=true;S.pend.forEach(function(o){if(o.sym==s)used=true});if(!used){delete S.oc[s];delete S.px[s];delete S.cl[s];if(S.ocd)delete S.ocd[s]}})}
 function ordn(n){var r=n%100;return((r>=11&&r<=13)?"th":n%10==1?"st":n%10==2?"nd":n%10==3?"rd":"th")}
-function dname(s){var m=S.oc&&S.oc[s];if(!m)return s;var a=m.e.split("-");return m.n+" "+(m.w?z2(+a[2])+ordn(+a[2])+" (W) ":"")+MN[+a[1]-1]+" "+m.k+" "+m.t}
-function dnameH(s){var m=S.oc&&S.oc[s];if(!m)return esc(s);var a=m.e.split("-"),o=ordn(+a[2]);return m.n+" "+(m.w?z2(+a[2])+"<sup>"+o+"</sup><i class=\"wb\">W</i>":"")+" "+MN[+a[1]-1]+" "+m.k+" "+m.t}
+function mlast(u,e){var a=e.split("-"),y=+a[0],m=+a[1]-1;return z2(adjTD(y,m,lastTue(y,m,OU[u].wd))[2])}
+function dname(s){var m=S.oc&&S.oc[s];if(!m)return s;var a=m.e.split("-");return m.n+" "+(m.w?z2(+a[2])+ordn(+a[2])+" (W) "+mlast(m.u,m.e):"")+MN[+a[1]-1]+" "+m.k+" "+m.t}
+function dnameH(s){var m=S.oc&&S.oc[s];if(!m)return esc(s);var a=m.e.split("-"),o=ordn(+a[2]);return m.n+" "+(m.w?z2(+a[2])+"<sup>"+o+"</sup><i class=\"wb\">W</i>":"")+" "+(m.w?mlast(m.u,m.e):"")+MN[+a[1]-1]+" "+m.k+" "+m.t}
 function exch(s){if(isOpt(s)){var m=S.oc&&S.oc[s];return m&&/^(SENSEX|BANKEX)/i.test(m.u||"")?"BFO":"NFO"}return isIx(s)?"INDICES":"NSE"}
 function posMargin(p){var l=S.px[p.sym];if(isOpt(p.sym)){var a=Math.abs(p.qty);if(p.qty>0)return a*l;return Math.max(a*l,a*upx(S.oc[p.sym].u)*.1)}return Math.abs(p.qty)*l/(p.prod=="MIS"?LEV:1)}
 function showDlg(t,m){document.querySelector("#dlg .dtt").textContent=t;document.getElementById("dmsg").innerHTML=m;document.getElementById("dlg").classList.add("show")}
