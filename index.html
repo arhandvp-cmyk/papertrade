@@ -65,7 +65,8 @@ button{font-family:inherit;letter-spacing:inherit}
 svg{display:block}
 .ixs{position:relative;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:14px 66px 0 16px}
 .ixs::-webkit-scrollbar{display:none}
-.ixs,.ixs *,#lst,#lst *,#psum,#psum *{font-variant-numeric:tabular-nums}
+.ixs .c{min-width:160px}
+.ps .r2 b{display:inline-block;min-width:3.5em;text-align:right}
 .ixs .c{flex:0 0 auto;margin-right:10px;white-space:nowrap;font-size:12px;color:var(--tx)}
 .ixs .v{margin-top:4px;font-size:12px;white-space:nowrap}.ixs .v b{font-weight:400;margin-right:4px}.ixs .v span{color:var(--mut)}
 .chev{position:absolute;right:8px;top:22px;border:0;background:none;color:var(--tx2);padding:6px}
@@ -743,6 +744,12 @@ body.wfx:before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-a
 .cr2{overflow-x:auto;scrollbar-width:none;touch-action:pan-x}.cr2>*{flex:none}.cr2 .sp{width:1px;height:22px;background:var(--ln);margin:0 6px}.cr2 .dis{opacity:.35}.cr2 .sv{font-size:15px;padding-right:2px}.cr2 sub{font-size:11px}
 .cr2 button{padding:5px 9px;font-size:16px;color:var(--tbi,#585b66);min-height:35px}.cr2 .cv{padding:5px 6px}.cr2 .cv.on{color:var(--ac)}.cr2 svg{width:24px;height:24px;stroke:var(--tbi,#585b66);stroke-width:1.25}.cr2 .cdd svg{width:15px;height:15px}.cr2 .fx{font-size:22px}.cr2 .sv{font-size:16px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cr2{--tbi:#b4b7c5}}:root[data-theme="dark"] .cr2{--tbi:#b4b7c5}
+/* follow the phone font size in tabs and bottom menu; icons sized like the real app */
+.tb.cen.pf button{zoom:calc(var(--fs,1) * .87)}
+nav button{font-size:calc(13.5px * var(--fs,1) * .87)}
+nav svg{width:calc(28px * var(--fs,1) * .87);height:calc(28px * var(--fs,1) * .87)}
+#lst .tool button svg{zoom:.83}
+.fab svg{width:23px;height:23px}
 </style>
 
 </head>
