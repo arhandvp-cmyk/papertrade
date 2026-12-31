@@ -66,6 +66,9 @@ svg{display:block}
 .ixs{position:relative;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:14px 66px 0 16px}
 .ixs::-webkit-scrollbar{display:none}
 .ixs .c{min-width:160px}
+.tgl{flex:none;width:40px;height:22px;border-radius:11px;background:#b6b9c3;position:relative}
+.tgl:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.tgl.on{background:var(--ac)}.tgl.on:after{left:20px}
 .ixs .v,.ixs .v *{font-variant-numeric:tabular-nums}
 .ixs .c .v{font-size:11.6px}
 #psum b,.ps .nm3>span:last-child,.ps .r2 b{font-variant-numeric:tabular-nums}
@@ -720,6 +723,7 @@ html,body{overscroll-behavior-y:none}
 #lst .it.ps,#lst .hr,body.ixf #lst .tool,#dayb>*{zoom:calc(var(--fs,1) * .87)}
 #psum>*{zoom:var(--fs,1)}
 #psum>span,#psum>b{zoom:calc(var(--fs,1) * .87)}
+#psum.psc>b{margin-top:7px}
 #cpc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #cpov{position:absolute;width:0;height:0;z-index:2}#cpov>*{position:absolute;transform:translateY(-50%);box-sizing:border-box}
 #cpov .tl{left:0;height:0;border-top:1px solid;pointer-events:none;margin:0;padding:0}
@@ -774,6 +778,7 @@ nav svg{width:calc(28px * var(--fs,1) * .87);height:calc(28px * var(--fs,1) * .8
 <div class="dayb" id="dayb"></div>
 <nav id="nv"></nav>
 <script>
+var LIVE_URL="https://kitepaper.arhandvp.workers.dev";
 var STOCKS="RELIANCE:1351:500|TCS:3950:175|HDFCBANK:817.8:550|INFY:1850:400|ICICIBANK:1585.5:700|SBIN:1132.65:750|ITC:470:1600|BHARTIARTL:2128.5:475|LT:3600:175|TMPV:400:800|WIPRO:300:3000|ADANIENT:2400:309|HINDUNILVR:2350:300|KOTAKBANK:1800:400|AXISBANK:1150:625|MARUTI:12400:50|ADANIPORTS:1400:475|APOLLOHOSP:7000:125|ASIANPAINT:2400:250|BAJAJ-AUTO:9000:75|BAJFINANCE:1000:750|BAJAJFINSV:2000:250|BEL:400:1425|CIPLA:1500:375|COALINDIA:400:1350|DRREDDY:1250:125|EICHERMOT:6800:100|ETERNAL:300:2425|GRASIM:2800:250|HCLTECH:1600:350|HDFCLIFE:750:1100|HEROMOTOCO:5500:150|HINDALCO:800:700|INDIGO:5800:150|JIOFIN:300:2350|JSWSTEEL:1100:675|M&M:3600:200|NESTLEIND:1250:500|NTPC:340:1500|ONGC:240:2250|POWERGRID:290:1900|SBILIFE:1900:375|SHRIRAMFIN:800:825|SUNPHARMA:1700:350|TATACONSUM:1150:550|TATASTEEL:170:5500|TECHM:1600:400|TITAN:3800:175|TRENT:4500:100|ULTRACEMCO:12000:50|MAXHEALTH:1100:525|ABB:5500:125|ADANIENSOL:900:675|ADANIGREEN:1000:600|ADANIPOWER:150:3550|AMBUJACEM:550:1800|BAJAJHLDNG:11000:50|BANKBARODA:250:2925|BPCL:330:1975|BOSCHLTD:38000:25|BRITANNIA:6000:125|CANBK:140:6750|CGPOWER:650:850|CHOLAFIN:1700:625|DABUR:520:1250|DIVISLAB:6000:100|DLF:700:825|DMART:4100:150|GAIL:180:3150|GODREJCP:1100:500|HAL:4500:150|HAVELLS:1500:500|HDFCAMC:5500:150|HINDZINC:480:1225|HYUNDAI:2300:225|ICICIGI:1900:325|ICICIPRULI:600:925|IOC:160:4875|IRFC:130:4250|JINDALSTEL:1000:625|LICI:900:700|LODHA:1200:450|LTIM:5500:150|MUTHOOTFIN:3500:275|NAUKRI:1400:375|PFC:400:1300|PIDILITIND:1450:500|PNB:115:8000|POLYCAB:7500:125|RECLTD:380:1400|SHREECEM:25000:25|SIEMENS:3200:125|SWIGGY:400:1300|TATAPOWER:390:1450|TORNTPHARM:3800:250|TVSMOTOR:3500:175|UNITDSPR:1400:400|VBL:480:1025|VEDL:500:1150|ZYDUSLIFE:950:900".split("|").map(function(x){var a=x.split(":");return[a[0],+a[1],+a[2]]});
 var IXN=["NIFTY 50","NIFTY BANK","SENSEX"],LEV=5,KEY="papertrade_v3",S=null;
 var IPOS=[["Crystal Crop Protection","CRYSTALCP","","\u20B9259 - \u20B9272","18th - 20th Nov"],["Mahanadi Coalfields","MAHACOAL","","\u20B9129 - \u20B9136","19th - 23rd Nov"],["Watrana Rentals","WATRANA","SME","\u20B9232 - \u20B9245","19th - 23rd Nov"]];
@@ -783,7 +788,7 @@ ix:{"NIFTY 50":{p:25349.65,c:25800.6},"NIFTY BANK":{p:62585.35,c:64635.2},"SENSE
 try{var raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
 if(!S||!S.px||!S.ix)S=fresh();try{var pp0=localStorage.getItem("pt_pic");if(pp0)S.pic=pp0}catch(e){}
 if(S.payin==null){S.payin=0;S.payout=0}if(S.name==null)S.name="";if(S.gmail==null)S.gmail="";
-if(!S.live)S.live={url:"",on:false};if(!S.wd)S.wd=[];
+if(!S.live)S.live={url:"",on:false};if(S.live.url!==LIVE_URL){S.live={url:LIVE_URL,on:!!S.live.on,off:!S.live.on,seeded:false}}if(!S.wd)S.wd=[];
 if(!S.oc)S.oc={};
 STOCKS.forEach(function(t){if(S.px[t[0]]==null){S.px[t[0]]=t[1];S.cl[t[0]]=t[1]}});
 (function(){if(!S.px||S.px.TMPV!=null)return;S.px.TMPV=400;S.cl.TMPV=400;
@@ -1145,7 +1150,7 @@ h='<div class="mnu"><div class="pr" onclick="openProfile()"><div class="pav">'+A
 +row("Invite friends",'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M19 8v6M16 11h6"/>',"nf()")
 +row("Licenses",'<path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/>',"nf()")
 +row("Reset account",'<path d="M4 12a8 8 0 108-8M4 4v5h5"/>',"resetAll()","dn")
-+row("Live prices ("+liveStat()+")",'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',"setLive()")
++'<div class="li" onclick="setLive()"><span>Live prices ('+liveStat()+')</span><i class="tgl'+(S.live.on?" on":"")+'" role="switch" aria-checked="'+!!S.live.on+'"></i></div>'
 +'<div class="ver">PaperTrade v1 &middot; practice app</div></div>'}
 if(tab=="funds"){fundsRoll();var DP=dayPos(),u=marginOf(S.pos),e=equity();
 var k=0,R=function(a,b){return'<div class="fr'+(k++%2==0?' s':'')+'"><span>'+a+'</span><span>'+M(f2(b))+'</span></div>'},G=function(){k=0;return'<div class="gap"></div>'};
@@ -1505,12 +1510,10 @@ function ocNow(n){n=n||0;if(!oc.open||!liveOn())return;if(fastBusy||liveBusy){if
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&liveOn()){fastGap=1000;fastT=0;liveFetch(true)}});
 window.addEventListener("online",function(){if(liveOn())liveFetch(true)});
 window.addEventListener("focus",function(){if(liveOn())liveFetch(true)});
-function setLive(){var u=prompt("Live prices ke liye apna Worker URL daalo (band karne ke liye khaali chhodo).\nJaise: https://papertrade.naam.workers.dev",(S.live&&S.live.url)||"");
-if(u===null)return;u=u.trim();
-if(!u){S.live={url:"",on:false,off:true};save();toast("Live prices band");renderAll();return}
-if(!/^https:\/\/[^\s]+$/.test(u))return toast("Sahi https link daalo");
-S.live={url:u.replace(/\/+$/,""),on:true,seeded:false};liveErr="";save();toast("Live prices check ho rahe hain...");
-liveFetch(true).then(function(){if(liveErr){S.live.on=false;save();toast("Live prices nahi mile: "+liveErr)}else toast("Live prices chalu ho gaye");renderAll()})}
+function setLive(){
+if(S.live.on){S.live.on=false;S.live.off=true;save();toast("Live prices band");renderAll();return}
+S.live={url:LIVE_URL,on:true,off:false,seeded:false};liveErr="";save();renderAll();toast("Live prices check ho rahe hain...");
+liveFetch(true).then(function(){toast(liveErr?"Live prices nahi mile: "+liveErr:"Live prices chalu ho gaye");renderAll()})}
 function migr(){if(S.pv||Object.keys(S.pos).length||S.pend.length||S.hist.length)return;var RP={RELIANCE:1351,HDFCBANK:817.8,BHARTIARTL:2128.5,ICICIBANK:1585.5,SBIN:1132.65};for(var k in RP){S.px[k]=RP[k];S.cl[k]=RP[k];delete S.cd[k];delete S.dy[k];if(S.ls)delete S.ls[k]}S.pv=1}
 migr();ensure();rollover();save();
 /* ===== Settings / Connected apps / Logout ===== */
