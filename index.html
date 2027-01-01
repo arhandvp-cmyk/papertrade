@@ -712,6 +712,8 @@ html,body{overscroll-behavior-y:none}
 .inf{width:20px;height:20px;fill:none;stroke:#4285f4;stroke-width:1.8;stroke-linecap:round;display:block}
 .irow{display:flex;align-items:center;gap:10px;padding:0 28px 0 29px;height:56px;margin-top:6px;font-weight:600;font-size:17px;color:var(--tx)}
 .irow span{display:flex}.irow .itg{margin-left:auto}
+#lst .tag2.mis{color:#eda33b;background:#fdf4e7}
+:root[data-theme="dark"] #lst .tag2.mis{background:rgba(237,163,59,.16)}
 .mbox{display:flex;gap:16px;margin:4px 16px 10px;padding:22px 16px;border-radius:4px;box-shadow:0 1px 8px rgba(30,30,60,.13)}
 .mbox>div{flex:1;min-width:0}
 .mbox .lb{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;margin-bottom:12px;color:var(--tx)}
@@ -1146,7 +1148,7 @@ var tl='<div class="tool'+(isH?"":" nt"+(ks.length?" pcl":""))+'"><div class="g"
 var tcard=(false)?(isH?'<div class="sumc"><div><span>Invested</span><b>'+M(f2(inv))+'</b></div><div><span>Current</span><b>'+M(f2(cur))+'</b></div><div><span>Total P&amp;L</span><b class="'+cls(pl)+'">'+M(f2(pl))+'</b></div></div>':'<div class="card tp tpf"><span>Total P&amp;L</span><b class="'+cls(pl)+'">'+M((pl>0?"+":"")+f2(pl))+'</b></div>'):"";
 h=(!isH&&tcard)?tcard+tl:tl+tcard;
 h+=ks.length?ks.map(isH?hrow:function(k){var p=S.pos[k],l=S.px[p.sym],d=(l-p.avg)*p.qty+(p.r||0),z=p.qty==0;
-return'<div class="it ps'+(z?' z':'')+'" data-pk="'+esc(k)+'"'+(z?'':' onclick="exitPos(\''+k+'\')"')+'><div class="r1"><span class="qa">Qty. <b class="'+(z?'':p.qty<0?'rd':'bl')+'">'+p.qty+'</b> &nbsp;Avg. <b>'+f2(p.avg)+'</b></span><span class="tag2">'+p.prod+'</span></div><div class="r1 nm3"><span class="n">'+dnameH(p.sym)+'</span><span class="'+cls(d)+'">'+M((d>0?"+":"")+f2(d))+'</span></div><div class="r2"><span>'+exch(p.sym)+'</span><span>LTP <b>'+f2(l)+'</b></span></div></div>'}).join(""):emptyV("case",isH?"No holdings":"No positions",isH?"Buy equities from your watchlist":"Place an order from your watchlist")}
+return'<div class="it ps'+(z?' z':'')+'" data-pk="'+esc(k)+'"'+(z?'':' onclick="exitPos(\''+k+'\')"')+'><div class="r1"><span class="qa">Qty. <b class="'+(z?'':p.qty<0?'rd':'bl')+'">'+p.qty+'</b> &nbsp;Avg. <b>'+f2(p.avg)+'</b></span><span class="tag2'+(p.prod=="MIS"?" mis":"")+'">'+p.prod+'</span></div><div class="r1 nm3"><span class="n">'+dnameH(p.sym)+'</span><span class="'+cls(d)+'">'+M((d>0?"+":"")+f2(d))+'</span></div><div class="r2"><span>'+exch(p.sym)+'</span><span>LTP <b>'+f2(l)+'</b></span></div></div>'}).join(""):emptyV("case",isH?"No holdings":"No positions",isH?"Buy equities from your watchlist":"Place an order from your watchlist")}
 if(tab=="ipo")h=IPOB_HTML();
 if(tab=="acc"){h=homeHTML()}
 if(tab=="wlm")h=WLM_HTML();
