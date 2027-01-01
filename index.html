@@ -751,6 +751,8 @@ html,body{overscroll-behavior-y:none}
 body.ixf #ixs{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;max-width:560px;margin:0 auto;background:var(--hd);padding-bottom:8px;z-index:5}
 body.ixf #hdr{padding-top:calc(var(--ixh,58px) - 8px)}
 body.ixf #hdr .hav{position:fixed;top:calc(env(safe-area-inset-top,0px) + 13px)!important;right:max(14px,calc(50% - 266px));z-index:6}
+body.ixf #hdr>.tb{position:fixed;top:calc(env(safe-area-inset-top,0px) + var(--ixh,58px) - 8px);left:0;right:0;max-width:560px;margin:0 auto;background:var(--hd);z-index:5}
+body.ixf #hdr:has(>.tb){padding-top:calc(var(--ixh,58px) - 8px + var(--tbh,52px))}
 body.ipf #hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--hd)}
 body.ipf .ipsub{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,110px));z-index:3;background:radial-gradient(circle at 100% 100%,var(--bg) 23.5px,var(--hd) 24px) left top/24px 24px no-repeat,radial-gradient(circle at 0 100%,var(--bg) 23.5px,var(--hd) 24px) right top/24px 24px no-repeat,linear-gradient(var(--bg),var(--bg)) center top/calc(100% - 48px) 24px no-repeat,linear-gradient(var(--bg),var(--bg)) left bottom/100% calc(100% - 24px) no-repeat}
 body.ixf:before,body.ipf:before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--hd);z-index:6}
@@ -771,9 +773,20 @@ nav button{font-size:calc(13.5px * var(--fs,1) * .87)}
 nav svg{width:calc(28px * var(--fs,1) * .87);height:calc(28px * var(--fs,1) * .87)}
 #lst .tool button svg{zoom:.83}
 .fab svg{width:23px;height:23px}
-</style>
-
-</head>
+/* profile icon: same as real app */
+:root{--avc:#e4e3e8;--avh:#c2c3c7;--avw:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--avc:#3a3d47;--avh:#6b6f7d;--avw:var(--bg)}}
+:root[data-theme="dark"]{--avc:#3a3d47;--avh:#6b6f7d;--avw:var(--bg)}
+.avg{width:39px;height:39px;border:3px solid var(--bg);background:var(--avc);box-shadow:0 1px 6px rgba(0,0,0,.14);overflow:hidden}
+.avg svg.avs,.av svg.avs{width:100%;height:100%;stroke:none;display:block}
+.avs .avc{fill:var(--avc)}.avs .avp{fill:var(--avh)}
+.pr .pav .avg{width:45px;height:45px;border:0;box-shadow:none}
+.pr .pav .avg svg.avs{width:100%;height:100%}
+.pav .av{width:74px;height:74px;background-color:transparent}
+.pr .avs .avp,.pav .avs .avp,.pc .avs .avp{fill:var(--avw)}
+.hav{right:15px;top:16px}
+body.ixf #hdr .hav{top:calc(env(safe-area-inset-top,0px) + 16px)!important;right:max(15px,calc(50% - 265px))}
+</style></head>
 <body>
 <div id="hdr"></div>
 <div class="wh" id="lst"></div>
@@ -821,7 +834,8 @@ var f2=function(n){return n.toLocaleString("en-IN",{minimumFractionDigits:2,maxi
 function UIDN(){var u=UID();return u.length>7?u.slice(0,6)+"\u2026":u}
 function UID(){return S.priv?"\u00B7\u00B7\u00B7\u00B7":(S.uid||"PT1001")}
 function picCss(){if(picCss.c===S.pic)return;picCss.c=S.pic;var e=document.getElementById("pst");if(!e){e=document.createElement("style");e.id="pst";document.head.appendChild(e)}e.textContent=S.pic?'.av.pic{background:#e3eefd url("'+S.pic+'") center/cover no-repeat}':""}
-function AV(i){picCss();return S.pic?'<div class="av pic"></div>':'<div class="av">'+i+'</div>'}
+function AV(i){picCss();return S.pic?'<div class="av pic"></div>':'<div class="av">'+AV_SVG+'</div>'}
+var AV_SVG='<svg class="avs" viewBox="0 0 100 100"><circle class="avc" cx="50" cy="50" r="50"/><ellipse class="avp" cx="50" cy="37.2" rx="17.9" ry="17.9"/><path class="avp" d="M19 82C25 69 37 60.6 50 60.6S75 69 81 82C73 89.5 62 94 50 94S27 89.5 19 82Z"/></svg>';
 function kDlg(msg,ok,fn,iv){var o=document.getElementById("kdl");if(!o){o=document.createElement("div");o.id="kdl";o.onclick=function(e){if(e.target===o)kDlgX()};document.body.appendChild(o)}
 window.__kdf=fn;o.innerHTML='<div class="kb"><p>'+msg+'</p>'+(iv!==undefined?'<input id="kai" value="'+esc(iv)+'" maxlength="10" autocapitalize="characters" autocomplete="off" spellcheck="false"><div id="kae" class="ke"></div>':'')+'<div class="ka"><button onclick="kDlgX()">Cancel</button><button onclick="kDlgX(1)">'+ok+'</button></div></div>';o.style.display="flex";if(iv!==undefined)setTimeout(function(){var i=document.getElementById("kai");if(i){i.focus();i.select()}},60)}
 function kDlgX(y){var o=document.getElementById("kdl"),i=document.getElementById("kai"),v=i?i.value:undefined;if(y&&window.__kdf&&window.__kdf(v)===false)return;if(o)o.style.display="none"}
@@ -942,7 +956,7 @@ window.addEventListener("resize",function(){if(document.getElementById("wtv"))wt
 var PTR={on:false,act:false,sy:0,dy:0,busy:false},PT_MAX=129.5,PT_HID=-42,PT_PULL=200;
 function ptrBlocked(){if(typeof tab!="undefined"&&tab=="acc")return true;if(PTR.busy||document.documentElement.classList.contains("ptl"))return true;
 var s=[".sheet",".opg",".afp",".ocp",".dlg",".cpg","#sov","#cmp","#kdl","#kmn"],i,j,l;for(i=0;i<s.length;i++){l=document.querySelectorAll(s[i]);for(j=0;j<l.length;j++)if(getComputedStyle(l[j]).display!="none")return true}return false}
-function ptrClip(){if(typeof tab!="undefined"&&tab=="port"){var T=document.querySelector(".tb.cen.pf");if(T){var b=T.getBoundingClientRect().bottom;if(b>0)return b}}var L=document.getElementById("lst"),y=L?L.getBoundingClientRect().top:0;if(!(y>40&&y<260)){var h=document.getElementById("hdr");y=h?h.getBoundingClientRect().bottom:118}return y}
+function ptrClip(){if(typeof tab!="undefined"&&(tab=="port"||tab=="ord")){var T=document.querySelector("#hdr>.tb");if(T){var b=T.getBoundingClientRect().bottom;if(b>0)return b}}var L=document.getElementById("lst"),y=L?L.getBoundingClientRect().top:0;if(!(y>40&&y<260)){var h=document.getElementById("hdr");y=h?h.getBoundingClientRect().bottom:118}return y}
 function ptrEl(){var w=document.getElementById("ptr");if(!w){w=document.createElement("div");w.id="ptr";w.innerHTML='<div class="pk"><svg viewBox="0 0 24 24"><path class="pra" d=""/><path class="prh" d=""/></svg></div>';document.body.appendChild(w)}return w}
 function ptrArc(w,p){var sw=Math.max(24,300*p),a=(-90+sw)*Math.PI/180,x=12+8*Math.cos(a),y=12+8*Math.sin(a),tx=-Math.sin(a),ty=Math.cos(a),nx=Math.cos(a),ny=Math.sin(a);
 w.querySelector(".pra").setAttribute("d","M12 4A8 8 0 "+(sw>180?1:0)+" 1 "+x.toFixed(2)+" "+y.toFixed(2));
@@ -1005,12 +1019,12 @@ if(tab=="ipo")h+=tabs([["ipo","IPO"],["gs","Govt. securities"],["auc","Auctions"
 if(tab=="accx"){ov=90;var nm=S.name||"set your name here",ini=(S.name||"pt").slice(0,2).toLowerCase();
 h+='<div class="nm2"><span onclick="setName()">'+esc(nm)+'</span><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg></div><div style="height:22px"></div><div class="card"><div class="pc"><div><div class="id">'+UID()+'</div><div class="em" onclick="setGmail()">'+(S.gmail?esc(S.gmail):"set your gmail")+'</div></div>'+AV(ini)+'</div><div class="pm">Privacy mode <button class="tg '+(S.priv?"on":"")+'" onclick="privTog()" aria-label="Privacy mode"></button></div></div>'}
 if(tab=="funds"){ov=40;h='<div class="fh"><button onclick="setTab(\'menu\')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>Funds</div><div class="card fc"><div class="m">Available margin (Cash + Collateral) <i>i</i></div><div class="bg">'+M("\u20B9"+f2(avail()))+'</div><div class="vs" onclick="nf()">'+SV.donut+' View statement</div></div>'}
-if(tab=="acc"){ov=56.2;h+='<div class="ovt">Account overview</div><div class="card ovc" id="ovc"></div><button class="hav" style="top:13px;transform:none" onclick="setTab(\'menu\')" aria-label="Profile">'+AVG_HTML()+'</button>'}
+if(tab=="acc"){ov=56.2;h+='<div class="ovt">Account overview</div><div class="card ovc" id="ovc"></div><button class="hav" style="top:16px;transform:none" onclick="setTab(\'menu\')" aria-label="Profile">'+AVG_HTML()+'</button>'}
 if(tab=="menu")h='<div class="fhl"><button onclick="setTab(\'acc\')" aria-label="Back">'+BK+'</button>Account<button class="fhb" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg></button></div>';
 if(tab=="wlm")h='<div class="fhl"><button onclick="setTab(\'watch\')" aria-label="Back">'+BK+'</button><span class="wls">Search watchlists</span></div>';
 if(tab!="menu"&&tab!="funds"&&tab!="wlm"&&h.indexOf('class="hav"')<0)h+=AVBTN_HTML();
 document.getElementById("hdr").innerHTML=h;if(tab=="watch")wtInit();L.style.marginTop=(-ov)+"px";L.style.paddingTop=ov+"px";L.classList.toggle("acc",tab=="acc");if(tab=="acc")ovFill();renderIx();document.body.classList.toggle("wfx",tab=="watch");document.body.classList.toggle("ixf",tab=="acc"||tab=="port"||tab=="ord");document.body.classList.toggle("ipf",tab=="ipo");hdrH()}
-function hdrH(){var x=document.getElementById("ixs");if(x&&x.offsetHeight)document.documentElement.style.setProperty("--ixh",x.offsetHeight+"px");var e=document.getElementById("hdr");if(e&&e.offsetHeight)document.documentElement.style.setProperty("--hh",e.offsetHeight+"px")}
+function hdrH(){var x=document.getElementById("ixs");if(x&&x.offsetHeight)document.documentElement.style.setProperty("--ixh",x.offsetHeight+"px");var t=document.querySelector("#hdr>.tb");if(t&&t.offsetHeight)document.documentElement.style.setProperty("--tbh",t.offsetHeight+"px");var e=document.getElementById("hdr");if(e&&e.offsetHeight)document.documentElement.style.setProperty("--hh",e.offsetHeight+"px")}
 if(window.ResizeObserver)new ResizeObserver(hdrH).observe(document.getElementById("hdr"));
 var ART={doc:'<svg viewBox="30 20 540 520" xmlns="http://www.w3.org/2000/svg"><rect x="110" y="197" width="412" height="240" rx="4" fill="#f1f1f2"/><rect x="143" y="228" width="348" height="210" rx="4" fill="#c6c7d0"/><path d="M222 38L412 284L230 428L38 182z" fill="#e4e4e7" stroke="#e4e4e7" stroke-width="8" stroke-linejoin="round"/><g stroke="#9b9bb4" stroke-width="13" stroke-linecap="round" fill="none"><path d="M76 190L142 149M92 210L190 149M118 243L150 223M134 268L186 236"/></g><g stroke-width="9" stroke-linecap="round"><path d="M205 93L221 82M221 111L237 100M235 130L250 119" stroke="#4184f3"/><path d="M250 148L266 137M263 165L279 154" stroke="#df514c"/></g><path d="M214 268c-5 22-4 50 3 70M221 272c9 20 22 30 33 19s8-28 5-4 17 13 23-5 8-12 14-6 10 5 18-13 12-3 23-11" fill="none" stroke="#a5a5bc" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(25 425 358)"><rect x="379" y="293" width="92" height="130" rx="3" fill="#e4e4e7"/><g stroke="#9b9bb4" stroke-width="7" stroke-linecap="round"><path d="M393 313h40M393 330h40M393 347h24M452 313h8M452 327h8M452 341h8M452 355h8"/></g><path d="M394 396c-2 12 0 18 4 12s4-14 8-2 8 6 12-4 8-4 14-8" fill="none" stroke="#a5a5bc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M80 430h472v48a14 14 0 01-14 14H94a14 14 0 01-14-14z" fill="#f1f1f2"/><path d="M248 473v28a10 10 0 0010 10h116a10 10 0 0010-10v-28" fill="none" stroke="#9b9bb4" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M369 184A24 24 0 0 1 411 203z" fill="#f4b400"/><path d="M177 380L222 398L185 412z" fill="#df514c"/><path d="M505 404L543 385L528 413z" fill="#4184f3"/></svg>'};ART.case=ART.doc;
 function emptyV(a,t,s){return'<div class="empty">'+ART[a]+'<h3>'+t+'</h3><p>'+s+'</p></div>'}
@@ -1051,7 +1065,7 @@ var ICON_BAG='<svg viewBox="0 0 24 24" width="20" height="20" style="fill:none;s
 var ICON_CHEV='<svg viewBox="0 0 24 24" width="18" height="18" style="fill:none;stroke:var(--ac);stroke-width:2;position:absolute;right:14px;bottom:16px"><path d="M9 6l6 6-6 6"/></svg>';
 var htab="ipo";
 function setHt(t){htab=t;renderList()}
-function AVG_HTML(){if(S.pic)return'<span class="avg" style="background:url(\''+S.pic+'\') center/cover no-repeat"></span>';return'<span class="avg"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>'}
+function AVG_HTML(){if(S.pic)return'<span class="avg" style="background:url(\''+S.pic+'\') center/cover no-repeat"></span>';return'<span class="avg">'+AV_SVG+'</span>'}
 function AVBTN_HTML(){return'<button class="hav" onclick="setTab(\'menu\')" aria-label="Profile">'+AVG_HTML()+'</button>'}
 function homeHTML(){var st=pstat();ovFill();
 var fp='<div class="ovf"><div class="ovb" style="cursor:pointer" onclick="setTab(\'funds\')"><div class="ovh">'+ICON_CARD+'Funds</div><div class="ovn">&#8377; '+M(f2(S.cash))+'</div>'+ICON_CHEV+'</div><div class="ovb" style="cursor:pointer" onclick="setTab(\'port\')"><div class="ovh">'+ICON_BAG+'Positions</div><div class="ovn"><span class="m">P&amp;L</span><span class="'+cls(st.ppl)+'">'+M(f2(st.ppl))+'</span></div>'+ICON_CHEV+'</div></div>';
