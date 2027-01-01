@@ -87,7 +87,8 @@ svg{display:block}
 .tb.sp button{padding:12px 14px 11px}.tb.sp button.on:after{left:14px}
 .tb.cen{justify-content:center;gap:8px}
 .tb.cen button{padding:12px 24px 11px}.tb.cen button.on:after{left:24px}
-.tb.cen.pf{gap:0}.tb.cen.pf button{padding:12px 12px 11px}.tb.cen.pf button.on:after{left:12px}
+.tb.cen.pf{gap:0}.tb.cen.pf button{padding:12px 12px 11px}.tb.cen.pf button.on:after{left:12px;width:27px;height:2px}
+.tb.cen.pf button:not(.on){color:#a8a9b1}
 .lay{margin-left:auto;flex:none;width:40px;height:36px;border-radius:18px;background:#d9e4f6;display:flex;align-items:center;justify-content:center;margin-right:16px;border:0}
 .lay svg{width:21px;height:21px;stroke:var(--ac);fill:none;stroke-width:1.8}
 .card{margin:0 16px;background:var(--bg);border-radius:4px;box-shadow:0 1px 8px rgba(30,30,60,.13);position:relative;z-index:2}
@@ -130,6 +131,8 @@ svg{display:block}
 .up{color:var(--up)}.dn{color:var(--dn)}
 .tool{display:flex;justify-content:space-between;align-items:center;padding:0 16px;height:42px;border-bottom:1px solid var(--ln);border-top:1px solid var(--ln)}
 .tool.nt{border-top:0}
+#lst .tool .dn2{width:18px;height:18px}
+#lst .tool.nt{height:46px;padding-bottom:4px}
 .tool.nt.pcl{padding-right:37px}
 .tool .g{display:flex;align-items:center;gap:20px}
 .tool button{border:0;background:none;color:var(--ac);display:flex;align-items:center;gap:7px;font-size:16px;padding:0}
@@ -894,7 +897,7 @@ sl:'<svg viewBox="0 0 24 24"><path d="M6 3v18M3.8 15.5h4.4M12 3v18M9.8 8.5h4.4M1
 list:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 12h11M12 17h8"/></svg>',
 doc:'<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>',
 donut:'<i class="dn2"></i>',
-an:'<svg viewBox="0 0 24 24" style="width:26px;height:26px"><rect x="1.5" y="2" width="21" height="20" rx="6" style="fill:#ff5722;stroke:none"/><path d="M1.5 8.6H6.9L10.2 15.8H14.6L17.6 8.6H22.5" style="fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:butt;stroke-linejoin:round"/></svg>',
+an:'<svg viewBox="0 0 24 24" preserveAspectRatio="none" style="width:28px;height:30px"><rect x="1.5" y="2" width="21" height="20" rx="6" style="fill:#ff5722;stroke:none"/><path d="M1.5 8.6H6.9L10.2 15.8H14.6L17.6 8.6H22.5" style="fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:butt;stroke-linejoin:round"/></svg>',
 chev:'<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>',
 users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.8c2 .7 3.5 2.3 3.5 5.2"/></svg>'};
 var IC={
