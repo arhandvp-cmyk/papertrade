@@ -751,13 +751,6 @@ html,body{overscroll-behavior-y:none}
 body.ixf #ixs{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;max-width:560px;margin:0 auto;background:var(--hd);padding-bottom:8px;z-index:5}
 body.ixf #hdr{padding-top:calc(var(--ixh,58px) - 8px)}
 body.ixf #hdr .hav{position:fixed;top:calc(env(safe-area-inset-top,0px) + 13px)!important;right:max(14px,calc(50% - 266px));z-index:6}
-body.ixf #hdr:has(>.tb){display:contents}
-body.ixf #hdr>.tb{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--ixh,57px) + 4px);margin-top:calc(var(--ixh,57px) - 8px);z-index:4;background:var(--hd);box-shadow:0 -6px 0 var(--hd)}
-#hdr:has(>.fc){position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--hd)}
-body.ixf #hdr:has(>.ovc){display:contents}
-body.ixf #hdr>.ovt{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--ixh,57px) - 8px);margin-top:calc(var(--ixh,57px) - 8px);z-index:1}
-body.ixf #hdr>.ovc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--ixh,57px) + 49.8px);z-index:1}
-body.ixf #hdr:has(>.ovc)~#lst{position:relative;z-index:3}
 body.ipf #hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--hd)}
 body.ipf .ipsub{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,110px));z-index:3;background:radial-gradient(circle at 100% 100%,var(--bg) 23.5px,var(--hd) 24px) left top/24px 24px no-repeat,radial-gradient(circle at 0 100%,var(--bg) 23.5px,var(--hd) 24px) right top/24px 24px no-repeat,linear-gradient(var(--bg),var(--bg)) center top/calc(100% - 48px) 24px no-repeat,linear-gradient(var(--bg),var(--bg)) left bottom/100% calc(100% - 24px) no-repeat}
 body.ixf:before,body.ipf:before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--hd);z-index:6}
