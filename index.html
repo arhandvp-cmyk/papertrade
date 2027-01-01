@@ -773,6 +773,8 @@ nav button{font-size:calc(13.5px * var(--fs,1) * .87)}
 nav svg{width:calc(28px * var(--fs,1) * .87);height:calc(28px * var(--fs,1) * .87)}
 #lst .tool button svg{zoom:.83}
 .fab svg{width:23px;height:23px}
+/* white page always reaches the bottom: no grey strip above the menu */
+#lst.wh{box-shadow:0 60vh 0 var(--bg)}
 /* profile icon: same as real app */
 :root{--avc:#e4e3e8;--avh:#c2c3c7;--avw:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--avc:#3a3d47;--avh:#6b6f7d;--avw:var(--bg)}}
