@@ -712,6 +712,15 @@ html,body{overscroll-behavior-y:none}
 .inf{width:20px;height:20px;fill:none;stroke:#4285f4;stroke-width:1.8;stroke-linecap:round;display:block}
 .irow{display:flex;align-items:center;gap:10px;padding:0 28px 0 29px;height:56px;margin-top:6px;font-weight:600;font-size:17px;color:var(--tx)}
 .irow span{display:flex}.irow .itg{margin-left:auto}
+.mbox{display:flex;gap:16px;margin:4px 16px 10px;padding:22px 16px;border-radius:4px;box-shadow:0 1px 8px rgba(30,30,60,.13)}
+.mbox>div{flex:1;min-width:0}
+.mbox .lb{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;margin-bottom:12px;color:var(--tx)}
+.mbox .lb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.mbox .lp{color:var(--ac);display:flex}
+.mbox .ip{display:flex;align-items:center;border:1px solid var(--ln);border-radius:4px;height:48px}
+.mbox .ip input{flex:1;min-width:0;width:100%;border:0;background:none;padding:0 10px;font-size:17px;color:var(--tx)}
+.mbox .ip button{flex:none;margin:0 10px}
+.mbox .sx{border:0;background:none;color:var(--ac)}.mbox .sx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 .itg{position:relative;width:27px;height:16px;border-radius:8px;background:#d9d9e0;border:0;padding:0;flex:none}
 .itg:after{content:"";position:absolute;top:-1px;left:-1px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:left .15s}
 .itg.on{background:#4285f4}.itg.on:after{left:10px}
@@ -852,6 +861,15 @@ function chgAdd(t){var k=rkey();if(!S.chd||S.chd.k!=k)S.chd={k:k,v:0};S.chd.v+=t
 function chgToday(){return S.chd&&S.chd.k==rkey()?S.chd.v:0}
 function chgShow(){if(!ord)return;readOrd();var pr=(ord.pm=="LMT"&&ord.price>0)?ord.price:S.px[ord.sym],c=chg(ord.sym,ord.side,ord.qty,pr,ord.prod),L=[["Brokerage",c.br],["STT",c.stt],["Exchange charges",c.tx],["SEBI charges",c.sebi],["Stamp duty",c.st],["GST",c.gst],["DP charges",c.dp],["Total",c.tot]];
 showDlg("Charges",L.map(function(x){return x[0]+": \u20B9"+x[1].toFixed(2)}).join("<br>"))}
+function gttAdd(o,pr){var B=o.side=="B",at=function(pc,up){return pc?Math.round(pr*(1+(up?1:-1)*pc/100)*20)/20:0};
+S.gtts=S.gtts||[];S.gtts.push({id:S.id++,sym:o.sym,prod:o.prod,side:B?"S":"B",qty:o.qty,sl:at(o.g.sl,!B),tp:at(o.g.tp,B)})}
+/* one-cancels-other exit: whichever of stoploss or target is hit first */
+function gttCheck(){(S.gtts||[]).slice().forEach(function(g){var p=S.pos[g.sym+"|"+g.prod],L=g.side=="S",drop=function(){S.gtts=S.gtts.filter(function(x){return x.id!=g.id})};
+if(!p||!(L?p.qty>0:p.qty<0))return drop();
+var l=S.px[g.sym],sl=g.sl&&(L?l<=g.sl:l>=g.sl),tp=g.tp&&(L?l>=g.tp:l<=g.tp);if(!sl&&!tp)return;drop();
+var er=apply({sym:g.sym,side:g.side,qty:Math.min(g.qty,Math.abs(p.qty)),prod:g.prod,type:"MKT"},l,false);
+toast(er?"GTT order fail: "+er:"GTT "+(sl?"stoploss":"target")+" hit: "+dname(g.sym))})}
+function cancelG(id){S.gtts=(S.gtts||[]).filter(function(x){return x.id!=id});save();toast("GTT delete ho gaya");renderList()}
 function apply(o,pr,dry){if(!dry)fundsRoll();
 var pos=JSON.parse(JSON.stringify(S.pos)),cash=S.cash,k=o.sym+"|"+o.prod,p=pos[k]||{sym:o.sym,prod:o.prod,qty:0,avg:0,r:0};
 if(p.r==null)p.r=0;
@@ -867,7 +885,7 @@ if(p.qty==0)p.avg=0;
 if(p.qty==0&&!p.r)delete pos[k];else pos[k]=p;
 var eq=cash,mg=0;for(var j in pos){eq+=pos[j].qty*S.px[pos[j].sym];mg+=posMargin(pos[j])}
 if(eq-mg<0&&!(Math.abs(p.qty)<Math.abs(p.qty-sg)))return"Insufficient funds. Required margin "+f2(mg)+", available "+f2(eq);
-if(!dry){S.pos=pos;S.cash=cash;chgAdd(ch.tot);if(ch.dp){S.dp=S.dp||{};S.dp[o.sym]=rkey()}S.hist.unshift({ch:ch.tot,t:Date.now(),sym:o.sym,side:o.side,qty:o.qty,price:pr,prod:o.prod,type:o.type});S.hist=S.hist.slice(0,100);try{recOpt(o.sym)}catch(e){}save()}
+if(!dry){S.pos=pos;S.cash=cash;chgAdd(ch.tot);if(ch.dp){S.dp=S.dp||{};S.dp[o.sym]=rkey()}S.hist.unshift({ch:ch.tot,t:Date.now(),sym:o.sym,side:o.side,qty:o.qty,price:pr,prod:o.prod,type:o.type});S.hist=S.hist.slice(0,100);if(o.g&&p.qty*sg>0)gttAdd(o,pr);try{recOpt(o.sym)}catch(e){}save()}
 return null}
 var SV={search:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="M15.8 15.8L21 21"/></svg>',
 sl:'<svg viewBox="0 0 24 24"><path d="M6 3v18M3.8 15.5h4.4M12 3v18M9.8 8.5h4.4M18 3v18M15.8 15.5h4.4"/></svg>',
@@ -1111,7 +1129,8 @@ else h=msHTML()+grpCard(STOCKS.map(function(s){return s[0]}),"n50")}
 if(tab=="ord"){
 var has=otab=="open"?S.pend.length:otab=="done"?S.hist.length:0;
 h='<div class="tool"><div class="g'+(has?"":" dim")+'">'+ico("search")+ico("sl")+'</div>'+(otab=="done"?'<div class="g"><button class="'+(has?"":"dim")+'" onclick="nf()">'+SV.doc+'Contract note</button><button onclick="nf()">'+SV.donut+'Tradebook</button></div>':"")+'</div>';
-if(otab=="open"&&S.pend.length)h+=S.pend.map(function(o){return'<div class="it"><div class="r1"><span><span class="bdg '+o.side+'">'+(o.side=="B"?"BUY":"SELL")+'</span><span class="n">'+dnameH(o.sym)+'</span></span><span class="st">'+stat(o)+'</span></div><div class="r2"><span>0/'+o.qty+' <span class="tag">'+o.prod+'</span></span><span>'+ptxt(o)+' <button class="b gh" style="padding:4px 10px;margin-left:8px" onclick="cancelP('+o.id+')">Cancel</button></span></div></div>'}).join("");
+if(otab=="gtt"&&(S.gtts||[]).length)h+=S.gtts.map(function(g){return'<div class="it"><div class="r1"><span><span class="bdg '+g.side+'">'+(g.side=="B"?"BUY":"SELL")+'</span><span class="n">'+dnameH(g.sym)+'</span></span><span class="st">ACTIVE</span></div><div class="r2"><span>'+g.qty+' <span class="tag">'+g.prod+'</span></span><span>'+(g.sl?"SL "+f2(g.sl):"")+(g.sl&&g.tp?" &middot; ":"")+(g.tp?"Target "+f2(g.tp):"")+' <button class="b gh" style="padding:4px 10px;margin-left:8px" onclick="cancelG('+g.id+')">Delete</button></span></div></div>'}).join("");
+else if(otab=="open"&&S.pend.length)h+=S.pend.map(function(o){return'<div class="it"><div class="r1"><span><span class="bdg '+o.side+'">'+(o.side=="B"?"BUY":"SELL")+'</span><span class="n">'+dnameH(o.sym)+'</span></span><span class="st">'+stat(o)+'</span></div><div class="r2"><span>0/'+o.qty+' <span class="tag">'+o.prod+'</span></span><span>'+ptxt(o)+' <button class="b gh" style="padding:4px 10px;margin-left:8px" onclick="cancelP('+o.id+')">Cancel</button></span></div></div>'}).join("");
 else if(otab=="done"&&S.hist.length)h+=S.hist.map(function(o){return'<div class="it"><div class="r1"><span><span class="bdg '+o.side+'">'+(o.side=="B"?"BUY":"SELL")+'</span><span class="n">'+dnameH(o.sym)+'</span></span><span class="st ok">COMPLETE</span></div><div class="r2"><span>'+o.qty+'/'+o.qty+' <span class="tag">'+o.prod+'</span></span><span>'+new Date(o.t).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+' &nbsp; '+o.type+' '+f2(o.price)+'</span></div></div>'}).join("");
 else h+=emptyV("doc",{open:"No open orders",done:"No executed orders",gtt:"No GTTs",bask:"No baskets",sip:"No SIPs"}[otab],"Place an order from your watchlist")}
 if(tab=="port"){
@@ -1297,8 +1316,10 @@ var er=apply(o,l,false);toast(er?"Order rejected: "+dname(o.sym):"Order executed
 var RF='<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5"/></svg>';
 function typ(){ord.type=ord.tg?(ord.pm=="LMT"?"SL":"SLM"):ord.pm}
 function trigDef(){var l=S.px[ord.sym];return Math.round(l*(ord.side=="B"?1.005:.995)*20)/20}
-function openOrd(sym,side){var m=S.oc&&S.oc[sym];if(m&&expMs(m.e)<=Date.now())return toast("Ye contract expire ho chuka hai");ord={sym:sym,side:side,prod:"MIS",type:"MKT",pm:"MKT",tg:false,more:false,qty:m?m.lot:1,price:S.px[sym],trig:0,vr:isOpen()?"reg":"amo",err:"",lot:m?m.lot:1,ul:false,opt:!!m};drawOrd();document.getElementById("op").classList.add("show")}
-function pick(k,v){readOrd();ord[k]=v;ord.err="";if(k=="side"&&ord.tg)ord.trig=trigDef();drawOrd();if(k=="side")toast("Switched to "+(v=="B"?"BUY":"SELL"))}
+/* default is overnight; selling a stock you do not hold can only be intraday */
+function dfProd(sym,side){var h=S.pos[sym+"|CNC"];return side=="B"||(h&&h.qty>0)?"CNC":"MIS"}
+function openOrd(sym,side){var m=S.oc&&S.oc[sym];if(m&&expMs(m.e)<=Date.now())return toast("Ye contract expire ho chuka hai");ord={sym:sym,side:side,prod:m?"NRML":dfProd(sym,side),type:"MKT",pm:"MKT",tg:false,more:false,qty:m?m.lot:1,price:S.px[sym],trig:0,vr:isOpen()?"reg":"amo",err:"",lot:m?m.lot:1,ul:false,opt:!!m};drawOrd();document.getElementById("op").classList.add("show")}
+function pick(k,v){readOrd();ord[k]=v;ord.err="";if(k=="side"&&!ord.opt&&!ord.exit)ord.prod=dfProd(ord.sym,v);if(k=="side"&&ord.tg)ord.trig=trigDef();drawOrd();if(k=="side")toast("Switched to "+(v=="B"?"BUY":"SELL"))}
 function togPm(){readOrd();ord.pm=ord.pm=="MKT"?"LMT":"MKT";if(ord.pm=="LMT")ord.price=S.px[ord.sym];typ();ord.err="";drawOrd()}
 function togTg(){readOrd();ord.tg=!ord.tg;if(ord.tg){ord.trig=trigDef();ord.more=true}typ();ord.err="";drawOrd()}
 function ltpPx(){readOrd();ord.price=S.px[ord.sym];ord.err="";drawOrd()}
@@ -1316,7 +1337,7 @@ function icePL(){var e=document.getElementById("opl");if(!e||!ord)return;var c=i
 function pickVr(v){if(v=="reg"||v=="ice"){readOrd();ord.vr=v;if(v=="ice"&&!(ord.legs>=2))ord.legs=2;ord.err="";drawOrd();return}toast("Ye order type abhi available nahi hai")}
 function icoSL(){readOrd();ord.tg=!ord.tg;if(ord.tg&&!(ord.trig>0))ord.trig=trigDef();typ();ord.err="";drawOrd()}
 function icoMP(){readOrd();ord.mp=!ord.mp;ord.err="";drawOrd()}
-function icoInfo(k){var m={legs:"Total quantity itni legs me barabar bant ke ek ke baad ek execute hoti hai",sl:"Stoploss on karne par trigger price daalna hota hai",mp:"Market protection market order ko bure price pe fill hone se bachati hai",help:"Iceberg: badi quantity ko chhoti legs me todke lagana",adv:"Advanced options abhi available nahi hain"};toast(m[k]||"")}
+function icoInfo(k){var m={legs:"Total quantity itni legs me barabar bant ke ek ke baad ek execute hoti hai",msl:"Stoploss on karne par trigger price daalna hota hai",gtt:"GTT stoploss aur target set karne ke liye hota hai. Order fill hone ke baad price wahan pahunchte hi position exit hoti hai (app khula hona chahiye)",mh:"Quantity bharo, product chuno aur swipe karke order lagao",sl:"Stoploss on karne par trigger price daalna hota hai",mp:"Market protection market order ko bure price pe fill hone se bachati hai",help:"Iceberg: badi quantity ko chhoti legs me todke lagana",adv:"Advanced options abhi available nahi hain"};toast(m[k]||"")}
 function placeIce(o,l,B,open){var c=iceChk(o);if(c.e)return showErr(c.e);showErr("");var n=c.n,q=c.q,nm=dname(o.sym);
 var mk=function(){return{sym:o.sym,side:o.side,qty:q,prod:o.prod,type:o.type,price:o.price,trig:o.trig,amo:!open}};
 var tot=mk();tot.qty=o.qty;var chk=apply(tot,(o.type=="LMT"||o.type=="SL")?o.price:l,true);if(chk)return showErr(chk);
@@ -1324,6 +1345,21 @@ var now=open&&(o.type=="MKT"||(o.type=="LMT"&&(B?l<=o.price:l>=o.price)));
 if(now){var done=0;var step=function(){var od=mk(),er=apply(od,S.px[o.sym],false);if(er){toast("Iceberg leg "+(done+1)+" nahi lagi: "+er);return}done++;renderList();if(done<n)setTimeout(step,900);else toast("Iceberg complete: "+n+" legs x "+q+" "+nm)};
 closeOrd();step();toast("Iceberg order placed: "+(B?"BUY ":"SELL ")+o.qty+" "+nm+" ("+n+" legs)");return}
 for(var i=0;i<n;i++){var od=mk();od.id=S.id++;S.pend.push(od)}save();toast(open?"Iceberg order placed (open)":"AMO iceberg order placed, market khulne par execute hoga");closeOrd();renderList()}
+/* Regular order "More" section: Stoploss, GTT, Market protection */
+function moreH(o,SWAP,SHD,PEN){var I='<svg class="inf" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',mk=o.pm=="MKT",
+tg=function(on,fn){return'<button class="itg'+(on?" on":"")+'" onclick="'+fn+'" aria-label="Toggle"></button>'},
+row=function(t,k,on,fn){return'<div class="irow">'+t+'<span onclick="icoInfo(\''+k+'\')">'+I+'</span>'+tg(on,fn)+'</div>'},
+btn=function(t,d){return'<button class="opmore" onclick="togMore()">'+(d?'<svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg>'+t:t+'<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg>')+'</button>'},
+pct=function(t,k,on,v){return'<div><div class="lb">'+t+'</div><div class="ip'+(on?"":" hat")+'"><input type="number" inputmode="decimal" step="0.5" value="'+v+'" '+(on?'':'disabled ')+'oninput="ord.'+k+'v=this.value">'+tg(on,"togG('"+k+"')")+'</div></div>'};
+if(!o.more)return btn("More");
+return'<div class="mrs">'+row("Stoploss","msl",o.tg,"togTg()")
++(o.tg?'<div class="mbox"><div><div class="lb">Trigger price <span class="lp" onclick="trigLtp()">'+PEN+'</span></div><div class="ip"><input id="ot" type="number" inputmode="decimal" step="0.05" value="'+(+o.trig||0)+'" oninput="updReq()"></div></div><div><div class="lb">'+(mk?"Market "+SHD:"Limit")+'</div><div class="ip'+(mk?" hat":"")+'"><input disabled value="'+(mk?"0.0":(+o.price||0).toFixed(2))+'"><button class="sx on" onclick="togPm()" aria-label="Switch market or limit">'+SWAP+'</button></div></div></div>':'')
++row("GTT","gtt",o.gtt,"togG('gtt')")
++(o.gtt?'<div class="mbox">'+pct("Stoploss %","gsl",o.gsl,o.gslv||"-10.0")+pct("Target %","gtp",o.gtp,o.gtpv||"10.0")+'</div>':'')
++row("Market protection","mp",o.mp,"icoMP()")
++'<div class="ofx"><span onclick="icoInfo(\'mh\')">Help</span><span onclick="icoInfo(\'adv\')">Advanced<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></span></div>'+btn("Less",1)+'</div>'}
+function togG(k){readOrd();ord[k]=!ord[k];drawOrd()}
+function trigLtp(){readOrd();ord.trig=S.px[ord.sym];drawOrd()}
 function drawOrd(){var o=ord,l=S.px[o.sym],mk=o.pm=="MKT",B=o.side=="B",R="\u20B9";
 var SWAP='<svg viewBox="0 0 24 24"><path d="M4 8h16M16 4l4 4-4 4M20 16H4M8 12l-4 4 4 4"/></svg>';
 var PEN='<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>';var SHD='<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.5-3 7.5-7 9.5-4-2-7-5-7-9.5V6z"/><path d="M9 15v-5l3 3 3-3v5"/></svg>';
@@ -1336,9 +1372,7 @@ var h='<div class="opw"><div class="oph"><button onclick="closeOrd()" aria-label
 +'<div class="opq"><div class="lb">'+(o.opt&&o.ul?"Lots":"Quantity")+''+(o.opt?'<small id="olots">'+lotTxt(o)+'</small>':"")+'</div><div class="ip"><input id="oq" type="number" inputmode="numeric" min="1" value="'+(o.ul?Math.round(o.qty/o.lot):o.qty)+'" oninput="updReq()"><button class="sx'+(o.opt?" on":"")+'" onclick="togUl()" aria-label="Switch lots or quantity">'+SWAP+'</button></div></div>'
 +'<div class="opq"><div class="lb">'+(mk?"Market "+SHD:"Limit <span class=\"lp\" onclick=\"ltpPx()\">"+PEN+"</span>")+'</div><div class="ip'+(mk?" hat":"")+'"><input id="op_" type="number" inputmode="decimal" step="0.05" '+(mk?'disabled value="0.00"':'value="'+(+o.price||0).toFixed(2)+'"')+' oninput="updReq()"><button class="sx on" onclick="togPm()" aria-label="Switch market or limit">'+SWAP+'</button></div></div>'
 +'<div class="opp">'+(o.opt?rd("MIS","Intraday")+rd("NRML","Overnight"):rd("MIS","Intraday")+rd("CNC","Longterm"))+'</div></div>'
-+(o.vr=="ice"?iceH(o):'<button class="opmore'+(o.more?" o":"")+'" onclick="togMore()">More<svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>'
-+(o.more?'<div class="opq tgb"><div class="lb">Trigger price</div><div class="ip'+(o.tg?"":" hat")+'"><input id="ot" type="number" inputmode="decimal" step="0.05" '+(o.tg?'value="'+o.trig+'"':'disabled value="0.00"')+' oninput="updReq()"><button class="sx'+(o.tg?" on":"")+'" onclick="togTg()" aria-label="Switch trigger price">'+SWAP+'</button></div></div>':''))
-
++(o.vr=="ice"?iceH(o):moreH(o,SWAP,SHD,PEN))
 +'<div class="err" id="oerr">'+esc(o.err)+'</div></div></div>'
 +'<div class="opfoot"><div class="opmg" id="omg"></div><div class="swr'+(o.exit?" xt":"")+'" id="swr"><div class="swt" id="swt">SWIPE TO '+(o.exit?"EXIT":B?"BUY":"SELL")+'</div><div class="swk" id="swk" tabindex="0" role="button" aria-label="Swipe to '+(B?"buy":"sell")+'"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div></div></div></div>';
 var op=document.getElementById("op");op.className="opg show "+o.side;op.innerHTML=h;updReq();swInit()}
@@ -1361,10 +1395,15 @@ if((o.type=="LMT"||o.type=="SL")&&!(o.price>0))return showErr("Sahi price daalo"
 if(o.type=="SL"||o.type=="SLM"){if(!(o.trig>0))return showErr("Trigger price daalo");if(B&&o.trig<=l)return showErr("Buy ke liye trigger price LTP se upar hona chahiye");if(!B&&o.trig>=l)return showErr("Sell ke liye trigger price LTP se neeche hona chahiye")}
 showErr("");
 if(o.vr=="ice")return placeIce(o,l,B,open);
+var gs=null;if(o.gtt){var a=o.gsl?Math.abs(parseFloat(o.gslv||10)):0,b=o.gtp?Math.abs(parseFloat(o.gtpv||10)):0;
+if(!o.gsl&&!o.gtp)return showErr("GTT ke liye Stoploss % ya Target % ON karo");
+if((o.gsl&&!(a>0&&a<100))||(o.gtp&&!(b>0&&(B||b<100))))return showErr("GTT ka % sahi daalo");gs={sl:a,tp:b}}
 var od={sym:o.sym,side:o.side,qty:o.qty,prod:o.prod,type:o.type,price:o.price,trig:o.trig,amo:!open};
 var now=open&&(o.type=="MKT"||(o.type=="LMT"&&(B?l<=o.price:l>=o.price)));
+if(gs)od.g=gs;
+if(o.mp&&!now){var mx=function(x){return Math.round(x*(B?1.03:.97)*20)/20};if(od.type=="MKT"){od.type="LMT";od.price=mx(l)}else if(od.type=="SLM"){od.type="SL";od.price=mx(od.trig)}}
 if(now){var er=apply(od,l,false);if(er)return showErr(er);closeOrd();renderList();cmpShow({sym:o.sym,side:o.side,qty:o.qty,prod:o.prod});return}
-var chk=apply(od,(o.type=="LMT"||o.type=="SL")?o.price:l,true);if(chk)return showErr(chk);
+var chk=apply(od,(od.type=="LMT"||od.type=="SL")?od.price:l,true);if(chk)return showErr(chk);
 od.id=S.id++;S.pend.push(od);save();toast(open?"Order placed (open)":"AMO order placed, market khulne par execute hoga");closeOrd();renderList()}
 function resetAll(){if(confirm("Sab reset karna hai? Positions, orders aur balance wapas shuru se.")){var n=S.name,gm=S.gmail,lv=S.live,fb=S.fab;S=fresh();S.name=n;S.gmail=gm||"";S.live=lv||{url:"",on:false};S.live.seeded=false;if(fb)S.fab=fb;S.oc={};ensure();save();toast("Account reset");renderAll()}}
 function showDetail(y){det=y;dtf="1D";document.getElementById("dt").classList.add("show");drawDet()}
@@ -1425,7 +1464,7 @@ if(!open)return;
 tc++;
 if(!liveOn())STOCKS.forEach(function(s){var y=s[0],n=S.px[y]*(1+(Math.random()-.5)*.0016);n=Math.min(S.cl[y]*1.2,Math.max(S.cl[y]*.8,n));S.px[y]=Math.max(1,Math.round(n*20)/20);if(!S.cd[y].length)S.vol[y]=0;cand(y,S.px[y]);S.vol[y]+=Math.floor(100+Math.random()*2500)});
 if(!liveOn())IXN.forEach(function(y){S.ix[y].p=Math.round(S.ix[y].p*(1+(Math.random()-.5)*.0008)*100)/100;cand(y,S.ix[y].p)});
-S.pend=S.pend.filter(fillCheck);
+S.pend=S.pend.filter(fillCheck);gttCheck();
 S.al=(S.al||[]).filter(function(a){var l=price(a.sym);if(a.dir>0?l>=a.px:l<=a.px){toast("Alert: "+a.sym+" "+f2(l));return false}return true});
 S.eq.push(equity());if(S.eq.length>150)S.eq.shift();
 save();renderIx();renderList();if(ord)refreshOrd();drawDet();drawQs();if(oc.open)drawChain();if(cp)cpTick()}
