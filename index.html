@@ -779,15 +779,15 @@ nav svg{width:calc(28px * var(--fs,1) * .87);height:calc(28px * var(--fs,1) * .8
 :root{--avc:#e4e3e8;--avh:#c2c3c7;--avw:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--avc:#3a3d47;--avh:#6b6f7d;--avw:var(--bg)}}
 :root[data-theme="dark"]{--avc:#3a3d47;--avh:#6b6f7d;--avw:var(--bg)}
-.avg{width:39px;height:39px;border:3px solid var(--bg);background:var(--avc);box-shadow:0 1px 6px rgba(0,0,0,.14);overflow:hidden}
+.avg{width:40px;height:40px;border:3px solid var(--bg);background:var(--avc);box-shadow:0 1px 6px rgba(0,0,0,.14);overflow:hidden}
 .avg svg.avs,.av svg.avs{width:100%;height:100%;stroke:none;display:block}
 .avs .avc{fill:var(--avc)}.avs .avp{fill:var(--avh)}
 .pr .pav .avg{width:45px;height:45px;border:0;box-shadow:none}
 .pr .pav .avg svg.avs{width:100%;height:100%}
 .pav .av{width:74px;height:74px;background-color:transparent}
 .pr .avs .avp,.pav .avs .avp,.pc .avs .avp{fill:var(--avw)}
-.hav{right:15px;top:16px}
-body.ixf #hdr .hav{top:calc(env(safe-area-inset-top,0px) + 16px)!important;right:max(15px,calc(50% - 265px))}
+.hav{right:15px;top:13px}
+body.ixf #hdr .hav{top:calc(env(safe-area-inset-top,0px) + 13px)!important;right:max(15px,calc(50% - 265px))}
 </style></head>
 <body>
 <div id="hdr"></div>
@@ -1021,7 +1021,7 @@ if(tab=="ipo")h+=tabs([["ipo","IPO"],["gs","Govt. securities"],["auc","Auctions"
 if(tab=="accx"){ov=90;var nm=S.name||"set your name here",ini=(S.name||"pt").slice(0,2).toLowerCase();
 h+='<div class="nm2"><span onclick="setName()">'+esc(nm)+'</span><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg></div><div style="height:22px"></div><div class="card"><div class="pc"><div><div class="id">'+UID()+'</div><div class="em" onclick="setGmail()">'+(S.gmail?esc(S.gmail):"set your gmail")+'</div></div>'+AV(ini)+'</div><div class="pm">Privacy mode <button class="tg '+(S.priv?"on":"")+'" onclick="privTog()" aria-label="Privacy mode"></button></div></div>'}
 if(tab=="funds"){ov=40;h='<div class="fh"><button onclick="setTab(\'menu\')" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>Funds</div><div class="card fc"><div class="m">Available margin (Cash + Collateral) <i>i</i></div><div class="bg">'+M("\u20B9"+f2(avail()))+'</div><div class="vs" onclick="nf()">'+SV.donut+' View statement</div></div>'}
-if(tab=="acc"){ov=56.2;h+='<div class="ovt">Account overview</div><div class="card ovc" id="ovc"></div><button class="hav" style="top:16px;transform:none" onclick="setTab(\'menu\')" aria-label="Profile">'+AVG_HTML()+'</button>'}
+if(tab=="acc"){ov=56.2;h+='<div class="ovt">Account overview</div><div class="card ovc" id="ovc"></div><button class="hav" style="top:13px;transform:none" onclick="setTab(\'menu\')" aria-label="Profile">'+AVG_HTML()+'</button>'}
 if(tab=="menu")h='<div class="fhl"><button onclick="setTab(\'acc\')" aria-label="Back">'+BK+'</button>Account<button class="fhb" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/></svg></button></div>';
 if(tab=="wlm")h='<div class="fhl"><button onclick="setTab(\'watch\')" aria-label="Back">'+BK+'</button><span class="wls">Search watchlists</span></div>';
 if(tab!="menu"&&tab!="funds"&&tab!="wlm"&&h.indexOf('class="hav"')<0)h+=AVBTN_HTML();
